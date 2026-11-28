@@ -1,0 +1,463 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>OtakuHub</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<style>
+:root,[data-t=cyber]{--bg:#0b0618;--card:#150d2b;--tx:#f3eaff;--mu:#9a8bb8;--a:#a855f7;--b:#22d3ee;--c:#ec4899}
+[data-t=flame]{--bg:#14110f;--card:#221a15;--tx:#fff1e6;--mu:#b39b8a;--a:#f97316;--b:#facc15;--c:#ef4444}
+[data-t=sakura]{--bg:#fff3ee;--card:#ffffff;--tx:#4a1d3d;--mu:#9a6b88;--a:#f472b6;--b:#7e2a63;--c:#c2417a}
+[data-t=shinobi]{--bg:#050b16;--card:#0c1a2e;--tx:#e6fff3;--mu:#7fa3a0;--a:#10b981;--b:#34d399;--c:#1e40af}
+html,body{height:100%;margin:0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#000}
+.bg{background:var(--bg);color:var(--tx)}.cd{background:var(--card);border:1px solid color-mix(in srgb,var(--a) 25%,transparent);border-radius:16px}
+.gr{background:linear-gradient(135deg,var(--a),var(--c));color:#fff}.mu{color:var(--mu)}.ac{color:var(--a)}.glow{box-shadow:0 0 22px var(--a)}
+.lg{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
+.inp{background:color-mix(in srgb,var(--tx) 9%,transparent);border-radius:12px;padding:10px 12px;outline:none;width:100%;color:var(--tx)}
+.pill{padding:6px 14px;border-radius:99px;font-size:13px;white-space:nowrap;border:1px solid color-mix(in srgb,var(--a) 40%,transparent)}
+.pg{height:100%;background:var(--b);animation:pg 12s linear infinite}@keyframes pg{from{width:0}to{width:100%}}
+.sc::-webkit-scrollbar{display:none}.sc{scrollbar-width:none}
+button{cursor:pointer}@keyframes ufly{0%{transform:translate(0,0) scale(1) rotate(0);opacity:1}30%{transform:translate(calc(var(--dx)*.12),calc(var(--dy)*.12 - 18px)) scale(1.14) rotate(calc(var(--rt)*.3))}100%{transform:translate(var(--dx),var(--dy)) scale(.96) rotate(var(--rt));opacity:1}}@keyframes upop{0%{transform:scale(1.2) rotate(-6deg);opacity:0}60%{transform:scale(.95) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}@keyframes pu{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.95)}50%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}@keyframes dr{0%{transform:rotate(0) scale(.7)}60%{transform:rotate(300deg) scale(1.2)}100%{transform:rotate(360deg) scale(1)}}
+</style></head><body><div id="root" style="height:100%"></div>
+<script>
+const {useState,useEffect}=React;
+const css=s=>{const o={};s.split(';').forEach(x=>{const i=x.indexOf(':');if(i<1)return;let k=x.slice(0,i).trim();const v=x.slice(i+1).trim();if(!k.startsWith('--'))k=k.replace(/-([a-z])/g,(m,c)=>c.toUpperCase());o[k]=v});return o};
+const h=(t,p,...c)=>{if(p){p={...p};if(typeof p.style==='string')p.style=css(p.style);if(p.class!==undefined){p.className=p.class;delete p.class}if('autofocus' in p){p.autoFocus=p.autofocus;delete p.autofocus}}return React.createElement(t,p,...c)};
+const html=htm.bind(h);
+const IC={home:"M3 10.5 12 3l9 7.5V21H3z",search:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.3-4.3",pal:"M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h2a4 4 0 0 0 4-4 9 9 0 0 0-9-10z",send:"M22 2 11 13M22 2l-7 20-4-9-9-4z",heart:"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z",cm:"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",share:"M4 12v8h16v-8M16 6l-4-4-4 4M12 2v14",play:"M6 3l14 9-14 9z",pause:"M6 4h4v16H6zM14 4h4v16h-4z",mute:"M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6",vol:"M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",users:"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",plus:"M12 5v14M5 12h14",game:"M6 12h4M8 10v4M15 13h.01M18 11h.01M17.3 5H6.7a4 4 0 0 0-4 3.4L2 15a3 3 0 0 0 5 2l1.5-2h7L17 17a3 3 0 0 0 5-2l-.7-6.6A4 4 0 0 0 17.3 5z",user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",x:"M18 6 6 18M6 6l12 12",back:"M15 18l-6-6 6-6"};
+const I=({n,s=22,f})=>html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill=${f?'currentColor':'none'} stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d=${IC[n]}/></svg>`;
+const P=[{n:'RiyaDubs',e:'🌸',on:1},{n:'KenjiVoice',e:'⚔️',on:1},{n:'SasukeFan_Aman',e:'🔥',on:0},{n:'NekoMimi',e:'🐱',on:1},{n:'HinataHindi',e:'🌙',on:0}];
+const nm=u=>u<0?(window.__me||'you_otaku'):P[u].n,em=u=>u<0?'🦊':P[u].e;
+const TH=[['cyber','Cyberpunk Neon','#a855f7','#22d3ee'],['flame','Shonen Flame','#f97316','#facc15'],['sakura','Sakura Aesthetic','#f472b6','#7e2a63'],['shinobi','Shinobi Midnight','#10b981','#1e40af']];
+const D0=[
+{id:1,u:0,anime:'Naruto',scene:'Naruto vs Pain – Final Speech',lang:'Hindi',likes:1243,e:'🍥',g:'linear-gradient(135deg,#f97316,#b91c1c)',cm:[[1,'Goosebumps! 🔥'],[3,'Voice match is insane']]},
+{id:2,u:1,anime:'Attack on Titan',scene:'Eren – "Tatakae" Scene',lang:'English',likes:892,e:'⚔️',g:'linear-gradient(135deg,#334155,#7f1d1d)',cm:[[0,'Pure emotion 😭']]},
+{id:3,u:3,anime:'Demon Slayer',scene:'Tanjiro vs Rui – Hinokami',lang:'Japanese',likes:2310,e:'🌊',g:'linear-gradient(135deg,#0ea5e9,#312e81)',cm:[[2,'Need part 2!!']]},
+{id:4,u:2,anime:'One Piece',scene:'Luffy – "I wanna be King"',lang:'Hindi',likes:615,e:'🏴‍☠️',g:'linear-gradient(135deg,#facc15,#dc2626)',cm:[]}];
+const T0=[
+{id:1,cat:'Theories',title:'Is Itachi the most misunderstood character?',by:1,likes:48,r:[[0,'100%. His whole arc is tragic.'],[3,'Shisui deserves more love too']]},
+{id:2,cat:'Fan-Dubs',title:'Best Hindi fan-dubs of 2026?',by:0,likes:35,r:[[2,'Riya\'s Naruto dub for sure!']]},
+{id:3,cat:'Recommendations',title:'Slice of life anime for a rainy day?',by:3,likes:22,r:[]},
+{id:4,cat:'Fan-Dubs',title:'Voice acting tips: how to project emotion',by:1,likes:61,r:[[4,'Breathing exercises changed my game']]}];
+const MS0={0:[{me:0,t:'Loved your Pain dub! 🔥'}],1:[{me:0,t:'Collab on Eren scene?'}],3:[{me:0,t:'⚡'}]};
+const ST=['🔥','😭','💀','⚡','🌸','👏','🥹','😎'];
+const Sheet=({onClose,title,children})=>html`<div class="absolute inset-0 z-50 flex items-end bg-black/60" onClick=${onClose}><div class="w-full max-h-[85%] overflow-y-auto p-4" style="background:var(--card);border-radius:20px 20px 0 0;color:var(--tx)" onClick=${e=>e.stopPropagation()}><div class="flex justify-between items-center mb-3"><b>${title}</b><button onClick=${onClose}><${I} n="x"/></button></div>${children}</div></div>`;
+const Av=({u,s=36})=>html`<div class="gr rounded-full flex items-center justify-center shrink-0" style=${{width:s,height:s,fontSize:s*.5}}>${em(u)}</div>`;
+
+function Video({d,onCm,onShare,onLike,liked}){
+ const [pl,setPl]=useState(false),[mu,setMu]=useState(true);
+ return html`<div class="cd overflow-hidden mb-4">
+ <div class="flex items-center gap-2 p-3"><${Av} u=${d.u}/><div class="flex-1"><b class="text-sm">${nm(d.u)}</b><div class="text-xs ac">🎌 ${d.anime}</div></div></div>
+ <div class="relative h-60 flex items-center justify-center" style=${{background:d.g}} onClick=${()=>setPl(!pl)}>
+  <span class="absolute top-2 left-2 pill bg-black/50 text-white" style="border:0">🎬 ${d.scene}</span>
+  <span class="absolute top-2 right-2 pill gr" style="border:0">${d.lang}</span>
+  <div class="text-8xl" style=${{transform:pl?'scale(1.15)':'scale(1)',transition:'.4s'}}>${d.e}</div>
+  ${!pl&&html`<div class="absolute w-16 h-16 rounded-full bg-black/50 flex items-center justify-center text-white"><${I} n="play" s=${30} f=${1}/></div>`}
+  <button class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-black/60 text-white flex items-center justify-center" onClick=${e=>{e.stopPropagation();setMu(!mu)}}><${I} n=${mu?'mute':'vol'} s=${18}/></button>
+  <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/20"><div class="pg" style=${{animationPlayState:pl?'running':'paused'}}></div></div>
+ </div>
+ <div class="flex gap-5 p-3 items-center">
+  <button class="flex gap-1 items-center" style=${{color:liked?'var(--c)':''}} onClick=${onLike}><${I} n="heart" f=${liked}/>${d.likes+(liked?1:0)}</button>
+  <button class="flex gap-1 items-center" onClick=${onCm}><${I} n="cm"/>${d.cm.length}</button>
+  <button class="flex gap-1 items-center" onClick=${onShare}><${I} n="share"/>Share</button>
+ </div></div>`}
+
+/* ---------- UNO ---------- */
+const COL={R:'#ef4444',Y:'#eab308',G:'#22c55e',B:'#3b82f6'};
+const mk=()=>{const d=[];for(const c in COL)for(const v of [0,1,2,3,4,5,6,7,8,9,'⊘','+2'])d.push({c,v});return d.sort(()=>Math.random()-.5)};
+const ok=(c,t)=>c.c===t.c||c.v===t.v;
+const dr=(g,k,n)=>{let deck=[...g.deck],h=[...g[k]];for(let i=0;i<n;i++){if(!deck.length)deck=mk();h.push(deck.pop())}return{...g,deck,[k]:h}};
+const pl=(g,k,i)=>{const h=[...g[k]],c=h.splice(i,1)[0],o=k==='hand'?'bot':'hand';let n={...g,[k]:h,top:c},t=o,w=k==='hand'?'You':'Bot';
+ if(c.v==='+2'){n=dr(n,o,2);t=k;n.msg=w+' played +2!'}else if(c.v==='⊘'){t=k;n.msg=w+' played skip!'}else n.msg=w+' played '+c.v;
+ n.turn=t;if(!h.length)n.win=k;return n};
+const init=()=>{let g={deck:mk(),hand:[],bot:[],top:null,turn:'hand',msg:'Your turn!'};g=dr(g,'hand',7);g=dr(g,'bot',7);do{g.top=g.deck.pop()}while(typeof g.top.v!=='number');return g};
+const Card=({c,small,on,hl})=>html`<button onClick=${on} class="rounded-lg font-black text-white flex items-center justify-center border-2 border-white shrink-0" style=${{background:COL[c.c],width:small?44:52,height:small?64:78,fontSize:20,transform:hl?'translateY(-8px)':'',boxShadow:hl?'0 0 14px '+COL[c.c]:''}}>${c.v}</button>`;
+function Uno({opp}){
+ const [g,setG]=useState(init);
+ useEffect(()=>{if(g.turn==='bot'&&!g.win){const t=setTimeout(()=>setG(s=>{const i=s.bot.findIndex(c=>ok(c,s.top));return i>=0?pl(s,'bot',i):{...dr(s,'bot',1),turn:'hand',msg:'Bot drew a card'}}),900);return()=>clearTimeout(t)}},[g]);
+ const mine=g.turn==='hand'&&!g.win;
+ return html`<div class="p-4 text-center"><div class="mu text-sm mb-2">${opp} · ${g.bot.length} cards</div>
+ <div class="flex justify-center gap-1 mb-4">${g.bot.slice(0,10).map((_,i)=>html`<div class="w-6 h-9 rounded gr border border-white/50"></div>`)}</div>
+ <div class="flex justify-center items-center gap-4 my-4"><button disabled=${!mine} onClick=${()=>setG(dr({...g,turn:'bot',msg:'You drew a card'},'hand',1))} class="rounded-lg gr border-2 border-white flex items-center justify-center font-black" style="width:52px;height:78px;opacity:${mine?1:.5}">DRAW</button><${Card} c=${g.top}/></div>
+ <div class="font-bold mb-3" style="color:var(--b)">${g.win?(g.win==='hand'?'🎉 You win!':'🤖 Bot wins!'):g.msg}</div>
+ ${g.win&&html`<button class="gr rounded-full px-5 py-2 mb-3 font-bold" onClick=${()=>setG(init())}>Play again</button>`}
+ <div class="flex gap-2 overflow-x-auto sc pt-3 pb-2">${g.hand.map((c,i)=>html`<${Card} c=${c} hl=${mine&&ok(c,g.top)} on=${()=>mine&&ok(c,g.top)&&setG(pl(g,'hand',i))}/>`)}</div>
+ <div class="mu text-xs mt-1">Match colour or number. Glowing cards are playable.</div></div>`}
+
+/* ---------- BOWLING ---------- */
+function Bowl({opp}){
+ const [s,sS]=useState({f:1,r:1,pins:10,me:0,bot:0,log:'Roll the ball!'});
+ const roll=()=>{if(s.f>5)return;const k=Math.floor(Math.random()*(s.pins+1)),pins=s.pins-k;let n={...s,me:s.me+k,pins,log:k===10?'STRIKE! 💥':k+' pins down'};
+  if(pins===0||s.r===2){const b1=Math.floor(Math.random()*11),b2=Math.floor(Math.random()*(11-b1));n={...n,bot:s.bot+b1+b2,f:s.f+1,r:1,pins:10,log:n.log+' · '+opp+' scored '+(b1+b2)}}else n.r=2;sS(n)};
+ return html`<div class="p-4 text-center"><div class="flex justify-around mb-4"><div><div class="mu text-xs">You</div><div class="text-3xl font-black ac">${s.me}</div></div><div class="mu">Frame ${Math.min(s.f,5)}/5</div><div><div class="mu text-xs">${opp}</div><div class="text-3xl font-black ac">${s.bot}</div></div></div>
+ <div class="flex flex-wrap justify-center gap-3 w-40 mx-auto my-6">${Array.from({length:10},(_,i)=>html`<div class="w-6 h-8 rounded-full border-2" style=${{background:i<s.pins?'#fff':'transparent',borderColor:'var(--a)',transition:'.3s'}}></div>`)}</div>
+ <div class="mb-4 font-bold" style="color:var(--b)">${s.f>5?(s.me>s.bot?'🏆 You win!':s.me<s.bot?'😢 '+opp+' wins':'🤝 Draw!'):s.log}</div>
+ ${s.f>5?html`<button class="gr rounded-full px-6 py-3 font-bold" onClick=${()=>sS({f:1,r:1,pins:10,me:0,bot:0,log:'Roll the ball!'})}>Play again</button>`:html`<button class="gr glow rounded-full px-8 py-3 font-bold" onClick=${roll}>🎳 Roll (try ${s.r})</button>`}</div>`}
+
+function Ludo({opp}){
+ const [d,sD]=useState(0),[h,sH]=useState([]);
+ const Y=(c)=>html`<div class="rounded-xl flex items-center justify-center text-2xl" style=${{background:c,height:80}}>⚫⚫</div>`;
+ return html`<div class="p-4 text-center"><div class="mu text-sm mb-2">Board preview · You vs ${opp}</div>
+ <div class="grid grid-cols-2 gap-2 mb-2">${Y('#ef4444')}${Y('#22c55e')}${Y('#3b82f6')}${Y('#eab308')}</div>
+ <div class="text-6xl my-3">${d?['','⚀','⚁','⚂','⚃','⚄','⚅'][d]:'🎲'}</div>
+ <button class="gr glow rounded-full px-8 py-3 font-bold" onClick=${()=>{const v=1+Math.floor(Math.random()*6);sD(v);sH([v,...h].slice(0,6))}}>Roll dice</button>
+ <div class="mu text-xs mt-3">${h.length?'History: '+h.join(' · '):'Full token movement coming soon.'}</div></div>`}
+
+/* ---------- NARUTO UNO (Plato style) ---------- */
+const UC={R:['#ff7a7a','#c81e3a'],Y:['#ffe55c','#e3a600'],G:['#a3e84f','#2f9f1f'],B:['#52b0ff','#0b4fa8']},UN={R:'Red',Y:'Yellow',G:'Green',B:'Blue'};
+const umk=()=>{const d=[];for(const c in UC){for(let v=0;v<10;v++){d.push({c,v});if(v)d.push({c,v})}for(const v of ['⊘','⇄','+2']){d.push({c,v});d.push({c,v})}}for(let i=0;i<4;i++){d.push({c:'W',v:'wild'});d.push({c:'W',v:'+4'})}for(let i=0;i<3;i++)d.push({c:'W',v:'xray'});for(let i=0;i<3;i++)d.push({c:'W',v:'shield'});return d.sort(()=>Math.random()-.5)};
+const uok=(c,t)=>c.c==='W'||c.c===t.c||c.v===t.v;
+const udr=(g,k,n)=>{let deck=[...g.deck],h=[...g[k]];for(let i=0;i<n;i++){if(!deck.length)deck=umk();h.push(deck.pop())}return{...g,deck,[k]:h}};
+const ulab=(c,col)=>c.c==='W'?(c.v==='xray'?'X-Ray 👁️':(c.v==='wild'?'Wild':'+4')+' → '+UN[col]):UN[c.c]+' '+c.v;
+const upl0=(g,k,i,col)=>{const h=[...g[k]],c=h.splice(i,1)[0],o=k==='hand'?'bot':'hand',who=k==='hand'?'You':'Bot';
+ let n={...g,[k]:h,top:c.c==='W'?{c:col||g.top.c,v:c.v}:c},t=o;
+ if(c.v==='+2'){n=udr(n,o,2);t=k}else if(c.v==='+4'){n=udr(n,o,4);t=k}else if(c.v==='⊘'){t=k}else if(c.v==='⇄'){t=k;n.dir=-g.dir}else if(c.v==='xray'&&k==='hand'){n.xray=3;n.rv=n.bot[Math.floor(Math.random()*n.bot.length)]}
+ if(k==='bot'&&g.xray>0&&c.v!=='xray')n.xray=g.xray-1;
+ n.log=[...g.log,who+' played '+ulab(c,n.top.c)].slice(-3);n.turn=t;if(!h.length)n.win=k;return n};
+const upl=(g,k,i,col)=>{const c=g[k][i],o=k==='hand'?'bot':'hand',sh=g.sh||{},w=k==='hand'?'You':'Bot';
+ if(c.v==='shield'){const h=[...g[k]];h.splice(i,1);return{...g,[k]:h,sh:{...sh,[k]:true},turn:o,win:h.length?null:k,log:[...g.log,w+' raised a Shield 🛡️'].slice(-3)}}
+ let n=upl0(g,k,i,col);
+ if((c.v==='+2'||c.v==='+4')&&sh[o])n={...n,[o]:g[o],sh:{...sh,[o]:false},log:[...n.log.slice(0,-1),w+' played '+c.v+' — blocked by Shield 🛡️'].slice(-3)};
+ return n};
+const uinit=()=>{let g={deck:umk(),hand:[],bot:[],top:null,turn:'hand',log:['Game started! 🍥'],dir:1,xray:0,items:1,win:null,pend:null};g=udr(g,'hand',7);g.hand.push({c:'W',v:'shield'},{c:'W',v:'xray'});g=udr(g,'bot',7);do{g.top=g.deck.pop()}while(g.top.c==='W'||typeof g.top.v!=='number');return g};
+const UBack=({w=60})=>html`<div class="shrink-0" style=${{width:w,height:w*1.5,background:'#fff',borderRadius:w*.12,padding:w*.06,boxShadow:'0 2px 6px rgba(0,0,0,.5)'}}><div class="w-full h-full flex items-center justify-center" style=${{background:'linear-gradient(160deg,#4a3560,#2b1d3a)',borderRadius:w*.08}}><div class="flex flex-col items-center justify-center" style=${{width:'68%',height:'56%',background:'linear-gradient(135deg,#ffa31a,#e8470f)',borderRadius:'55% 8% 55% 8%'}}><svg width=${w*.36} height=${w*.36} viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M12 12a1.2 1.2 0 0 1 2.4 0a2.4 2.4 0 0 1-4.8 0a3.6 3.6 0 0 1 7.2 0a4.8 4.8 0 0 1-9.6 0"/></svg>${w>=60&&html`<span style=${{fontSize:w*.11,fontWeight:900,color:'#fff',letterSpacing:1}}>NARUTO</span>`}</div></div></div>`;
+const USpec=({c,w=68,hl,dim,on})=>html`<button onClick=${on} class="shrink-0 relative" style=${{width:w,height:w*1.5,background:'#fff',borderRadius:w*.12,padding:w*.055,boxShadow:hl?'0 0 18px 3px #ffd54a':'0 2px 6px rgba(0,0,0,.5)',filter:dim?'brightness(.5)':'none',transform:hl?'translateY(-16px)':'none',transition:'.2s',cursor:on?'pointer':'default'}}><div class="w-full h-full flex items-center justify-center" style=${{background:'linear-gradient(160deg,#4a3a5c,#2a1f36)',borderRadius:w*.08}}>${c.v==='xray'?html`<svg width=${w*.78} height=${w*.78} viewBox="0 0 100 100" fill="none" stroke-linecap="round"><path d="M20 16 50 50" stroke="#e8b923" stroke-width="17"/><path d="M80 16 50 50" stroke="#e8452c" stroke-width="17"/><path d="M20 84 50 50" stroke="#2f7fe0" stroke-width="17"/><path d="M80 84 50 50" stroke="#2fb34a" stroke-width="17"/><path d="M18 50Q50 24 82 50Q50 76 18 50Z" fill="#2a1f36" stroke="#d5d9de" stroke-width="5"/><circle cx="50" cy="50" r="10" stroke="#d5d9de" stroke-width="5"/><circle cx="50" cy="50" r="3" fill="#d5d9de"/></svg>`:html`<svg width=${w*.7} height=${w*.7} viewBox="0 0 100 100" fill="none" stroke-linejoin="round"><path d="M50 10 18 22V50C18 72 34 85 50 93Z" fill="#ffc928"/><path d="M50 10 82 22V50C82 72 66 85 50 93Z" fill="#3a8dff"/><path d="M50 10 18 22V50C18 72 34 85 50 93 66 85 82 72 82 50V22Z" stroke="#fff" stroke-width="5"/></svg>`}</div></button>`;
+const UCard=p=>(p.c.v==='dead'||p.c.v==='boo')?USpec2(p):(p.c.v==='xray'||p.c.v==='shield')?USpec(p):UCard0(p);
+const UCard0=({c,w=68,hl,dim,on})=>{const W=c.c==='W',col=W?null:UC[c.c],lab=c.v==='xray'?'X':c.v==='wild'?'':c.v;
+ return html`<button onClick=${on} class="shrink-0 relative" style=${{width:w,height:w*1.5,background:'#fff',borderRadius:w*.12,padding:w*.055,boxShadow:hl?'0 0 18px 3px #ffd54a':'0 2px 6px rgba(0,0,0,.5)',filter:dim?'brightness(.5)':'none',transform:hl?'translateY(-16px)':'none',transition:'.2s',cursor:on?'pointer':'default'}}>
+ <div class="w-full h-full relative" style=${{background:W?'linear-gradient(160deg,#5b4670,#33243f)':'linear-gradient(160deg,'+col[0]+','+col[1]+')',borderRadius:w*.08}}>
+ <span class="absolute font-black text-white" style=${{left:w*.07,top:w*.02,fontSize:w*.26,textShadow:'0 1px 2px rgba(0,0,0,.4)'}}>${lab}</span>
+ ${W?(c.v==='xray'?html`<div class="absolute inset-0 flex items-center justify-center" style=${{fontSize:w*.5,filter:'drop-shadow(0 0 8px #3df)'}}>👁️</div>`:html`<div class="absolute grid" style=${{left:'50%',top:'56%',transform:'translate(-50%,-50%)',gridTemplate:'repeat(3,1fr)/repeat(3,1fr)',gap:w*.03,width:w*.6,height:w*.6}}>${[[1,2,'#ff4d4d'],[2,1,'#ffc928'],[2,3,'#3ddc4a'],[3,2,'#3a8dff']].map(([r,cl,b])=>html`<div style=${{gridRow:r,gridColumn:cl,background:b,border:'1.5px solid #fff',borderRadius:2}}></div>`)}</div>`):html`<div class="absolute flex items-center justify-center font-black" style=${{left:'50%',top:'57%',transform:'translate(-50%,-50%)',width:w*.64,height:w*.8,background:'#fff',borderRadius:'8% 55% 8% 55%',color:col[1],fontSize:w*(String(c.v).length>1?.3:.46)}}>${c.v}</div>`}
+ </div></button>`};
+function UnoX({opp}){
+ const [g,setG]=useState(uinit),[emo,setEmo]=useState(null),[fx,sFx]=useState([]),[busy,sBusy]=useState(false),[wins,setWins]=useState(()=>{try{return JSON.parse(localStorage.getItem('oh-uno-wins'))||{}}catch(e){return{}}});
+ const rt=React.useRef(),pr=React.useRef(),dsc=React.useRef(),opr=React.useRef(),hr=React.useRef(),pv=React.useRef(g),tc=React.useRef({t:null,n:0});
+ if(tc.current.t!==g.top)tc.current={t:g.top,n:tc.current.n+1};
+ const fly=(a,b,card)=>{const R=rt.current&&rt.current.getBoundingClientRect();if(!R||!a||!b)return;const A=a.getBoundingClientRect(),B=b.getBoundingClientRect(),id=Math.random();sFx(f=>[...f,{id,card,x:A.left+A.width/2-R.left-32,y:A.top+A.height/2-R.top-48,dx:B.left+B.width/2-A.left-A.width/2,dy:B.top+B.height/2-A.top-A.height/2,rt:Math.round(Math.random()*30-15)}]);setTimeout(()=>sFx(f=>f.filter(z=>z.id!==id)),340)};
+ const lock=()=>{sBusy(true);setTimeout(()=>sBusy(false),330)};
+ useEffect(()=>{const p=pv.current;pv.current=g;if(p===g||p.turn!=='bot'||p.win)return;if(p.top!==g.top)fly(opr.current,dsc.current,g.top);else if(g.bot.length>p.bot.length)fly(pr.current,opr.current,null)},[g]);
+ useEffect(()=>{if(!g.win)return;const k=g.win==='hand'?'You':opp;setWins(w=>{const n={...w,[k]:(w[k]||0)+1};try{localStorage.setItem('oh-uno-wins',JSON.stringify(n))}catch(e){}return n})},[g.win]);
+ useEffect(()=>{if(g.turn==='bot'&&!g.win){const t=setTimeout(()=>setG(s=>{let i=s.bot.findIndex(c=>c.c!=='W'&&uok(c,s.top));if(i<0)i=s.bot.findIndex(c=>c.c==='W');if(i<0)return{...udr(s,'bot',1),turn:'hand',xray:Math.max(0,s.xray-1),log:[...s.log,'Bot drew a card'].slice(-3)};const c=s.bot[i];let col;if(c.c==='W'){const n={R:0,Y:0,G:0,B:0};s.bot.forEach(x=>{if(x.c!=='W')n[x.c]++});col=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]}return upl(s,'bot',i,col)}),1000);return()=>clearTimeout(t)}},[g]);
+ const mine=g.turn==='hand'&&!g.win&&g.pend===null;
+ const click=(i,e)=>{const c=g.hand[i];if(!mine||busy||!uok(c,g.top))return;if(c.c==='W'&&c.v!=='xray'&&c.v!=='shield')setG({...g,pend:i});else{if(e&&e.currentTarget)fly(e.currentTarget,dsc.current,c);lock();setG(upl(g,'hand',i))}};
+ const draw=()=>{if(!mine||busy)return;fly(pr.current,hr.current,null);lock();setG({...udr(g,'hand',1),turn:'bot',log:[...g.log,'You drew a card'].slice(-3)})};
+ const item=()=>mine&&g.items>0&&setG({...g,items:0,xray:3,rv:g.bot[Math.floor(Math.random()*g.bot.length)],log:[...g.log,'You used X-Ray 👁️'].slice(-3)});
+ const react=()=>{setEmo(['😄','😎','🔥','😭','👏','🍥'][Math.floor(Math.random()*6)]);setTimeout(()=>setEmo(null),1600)};
+ return html`<div ref=${rt} class="relative flex flex-col justify-between overflow-hidden" style="min-height:calc(100% - 52px);background:radial-gradient(circle at 50% 45%,#2b4650 0%,#17272e 55%,#0c161b 100%);color:#fff">
+ <div key=${g.turn+(g.win||'')} class="flex items-center gap-3 mx-3 mt-2 px-4 py-2 rounded-2xl" style=${{background:g.turn==='hand'?'linear-gradient(90deg,#2f8cff,#1b5fd1)':'linear-gradient(90deg,#ff9f1a,#e8470f)',animation:'upop .35s both',boxShadow:'0 0 16px '+(g.turn==='hand'?'#2f8cff':'#ff9f1a')}}><div class="rounded-full flex items-center justify-center text-2xl" style="width:42px;height:42px;background:rgba(255,255,255,.22);border:2px solid #fff">${g.turn==='hand'?'🦊':'🎭'}</div><div class="flex-1"><b class="text-lg">${g.win?'Game over':g.turn==='hand'?'Your Turn':opp+'’s Turn'}</b><div class="text-xs" style="opacity:.9">${g.win?(g.win==='hand'?'You won!':opp+' won!'):g.turn==='hand'?'Play a glowing card or draw':'Waiting for '+opp+'…'}</div></div><div class="text-xs font-bold text-right" style="line-height:1.4"><div>You 🏆 ${wins.You||0}</div><div>${opp} 🏆 ${wins[opp]||0}</div></div></div>
+ ${fx.map(f=>html`<div key=${f.id} class="absolute pointer-events-none" style=${{left:f.x,top:f.y,zIndex:20,'--dx':f.dx+'px','--dy':f.dy+'px','--rt':f.rt+'deg',animation:'ufly .32s ease-in-out forwards'}}>${f.card?html`<${UCard} c=${f.card} w=${64}/>`:html`<${UBack} w=${64}/>`}</div>`)}
+ <div class="text-center pt-1"><div ref=${opr} class="flex justify-center w-max mx-auto px-6 pt-1" style="max-width:100%;overflow:hidden">${g.bot.slice(0,14).map((c,i)=>html`<div style=${{marginLeft:i?-30:0}}>${g.xray>0&&c===g.rv?html`<${UCard} c=${c} w=${48}/>`:html`<${UBack} w=${48}/>`}</div>`)}</div>
+ <div class="flex items-center justify-center gap-2 mt-2"><span class="w-2.5 h-2.5 rounded-full" style="background:#5de03a"></span><b>${opp}</b></div>
+ <div class="flex items-center justify-center gap-3 mt-1"><div class="rounded-full flex items-center justify-center text-2xl" style=${{width:48,height:48,background:'#eee',border:g.turn==='bot'&&!g.win?'3px solid #ff9f1a':'3px solid transparent',animation:g.turn==='bot'&&!g.win?'pu 1s infinite':'none'}}>🎭</div><b class="text-2xl" style="color:#ffe9a8">${g.bot.length}</b><span class="text-xs px-2 py-1 rounded-full" style="background:rgba(0,0,0,.4)">${g.sh&&g.sh.bot?'🛡️ ':''}🏆 ${wins[opp]||0}</span>${g.xray>0&&html`<span class="text-xs px-2 py-1 rounded-full" style="background:#0ea5c6">👁️ X-Ray ${g.xray}</span>`}</div></div>
+ <div class="relative flex items-center justify-center gap-5" style="height:250px">
+  <div class="absolute" style="left:50%;top:50%;width:290px;height:290px;margin:-145px 0 0 -145px;border-radius:50%;border:2px dashed rgba(255,150,40,.4);animation:spin 40s linear infinite"></div>
+  <div class="absolute text-9xl" style="opacity:.07">🍥</div>
+  <span class="absolute text-3xl" style="left:14px;top:8px;animation:fl 3s infinite">🌀</span><span class="absolute text-3xl" style="right:14px;bottom:8px;animation:fl 3.5s infinite">⭐</span><span class="absolute text-2xl" style="right:18px;top:14px;animation:fl 4s infinite">🥷</span>
+  <span class="absolute font-black" style="left:46px;top:6px;font-size:64px;color:rgba(255,255,255,.17)">${g.dir>0?'↻':'↺'}</span><span class="absolute font-black" style="right:46px;bottom:0;font-size:64px;color:rgba(255,255,255,.17)">${g.dir>0?'↻':'↺'}</span>
+  <button ref=${pr} onClick=${draw} class="relative rounded-lg" style=${{padding:6,background:mine?'#5ec8ff':'transparent',boxShadow:mine?'0 0 18px #5ec8ff':'none'}}><${UBack} w=${84}/></button>
+  <div ref=${dsc} key=${tc.current.n} style=${{animation:'upop .35s .3s both'}}><${UCard} c=${g.top} w=${104}/></div></div>
+ <div class="text-center text-lg font-semibold px-3" style="min-height:84px">${g.log.map((l,i)=>html`<div style=${{opacity:.35+.65*(i+1)/g.log.length}}>${l}</div>`)}</div>
+ <div class="overflow-x-auto sc"><div ref=${hr} class="flex w-max mx-auto px-8 pt-5 pb-1">${g.hand.map((c,i)=>html`<div style=${{marginLeft:i?-30:0}}><${UCard} c=${c} w=${70} hl=${mine&&uok(c,g.top)} dim=${mine&&!uok(c,g.top)} on=${e=>click(i,e)}/></div>`)}</div></div>
+ <div class="relative flex flex-col items-center py-3">
+  <button onClick=${item} class="absolute left-0 bottom-4 flex items-center gap-2 px-4 py-3 font-black" style=${{background:'#000',borderRadius:'0 14px 14px 0',opacity:g.items?1:.5}}><span class="text-2xl">⭐</span>ITEMS<span class="text-xs" style="color:#7fe3ff">👁️×${g.items}</span></button>
+  <button onClick=${react} class="absolute right-0 bottom-4 text-4xl px-2 py-1" style="background:#000;border-radius:30px 0 0 30px">😄</button>
+  ${emo&&html`<div class="absolute text-5xl" style="top:-34px;animation:pop .3s">${emo}</div>`}
+  <div class="rounded-full flex items-center justify-center text-4xl" style=${{width:68,height:68,border:'4px solid #2f8cff',background:'linear-gradient(135deg,#ff9f1a,#e8470f)',animation:mine?'pu 1s infinite':'none'}}>🦊</div>
+  <div class="font-bold px-5 py-1 rounded-full -mt-2" style=${{background:mine?'#2f8cff':'#37474f'}}>${g.sh&&g.sh.hand?'🛡️ ':''}${g.turn==='hand'?'Your Turn':opp+'…'}</div></div>
+ ${g.pend!==null&&html`<div class="absolute inset-0 flex flex-col items-center justify-center gap-4" style="background:rgba(0,0,0,.75);z-index:5"><b class="text-xl">Choose a colour</b><div class="grid grid-cols-2 gap-4">${Object.keys(UC).map(k=>html`<button class="rounded-full" style=${{width:80,height:80,background:UC[k][0],border:'4px solid #fff'}} onClick=${()=>{fly(hr.current,dsc.current,g.hand[g.pend]);lock();setG(upl({...g,pend:null},'hand',g.pend,k))}}></button>`)}</div></div>`}
+ ${g.win&&html`<div class="absolute inset-0 flex flex-col items-center justify-center gap-4" style="background:rgba(0,0,0,.8);z-index:5"><div class="text-6xl">${g.win==='hand'?'🎉':'💀'}</div><b class="text-2xl">${g.win==='hand'?'You win!':opp+' wins!'}</b><div class="flex gap-5 text-lg font-bold" style="color:#ffe9a8"><span>🦊 You 🏆 ${wins.You||0}</span><span>🎭 ${opp} 🏆 ${wins[opp]||0}</span></div><button class="rounded-full px-8 py-3 font-bold" style="background:linear-gradient(135deg,#ff9f1a,#e8470f)" onClick=${()=>setG(uinit())}>Play again</button></div>`}
+ </div>`}
+
+/* ---------- NARUTO LUDO ---------- */
+const LP=[];(()=>{const a=(r,c)=>LP.push([r,c]);for(let c=1;c<=5;c++)a(6,c);for(let r=5;r>=0;r--)a(r,6);a(0,7);a(0,8);for(let r=1;r<=5;r++)a(r,8);for(let c=9;c<=14;c++)a(6,c);a(7,14);a(8,14);for(let c=13;c>=9;c--)a(8,c);for(let r=9;r<=14;r++)a(r,8);a(14,7);a(14,6);for(let r=13;r>=9;r--)a(r,6);for(let c=5;c>=0;c--)a(8,c);a(7,0);a(6,0)})();
+const LHC={R:[1,2,3,4,5].map(c=>[7,c]),B:[1,2,3,4,5].map(r=>[r,7]),Y:[13,12,11,10,9].map(c=>[7,c]),G:[13,12,11,10,9].map(r=>[r,7])};
+const LK=['R','B','Y','G'],LS={R:0,B:13,Y:26,G:39},LCOL={R:'#ff2a2f',B:'#0a8fff',Y:'#ffb30a',G:'#1ec800'},LEM={R:'🔥',B:'⚡',Y:'🍥',G:'🍃'},LY={R:[3,3],B:[3,12],Y:[12,12],G:[12,3]},LSAFE=new Set([0,8,13,21,26,34,39,47]),LD={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const lrel=(c,r)=>(LS[c]+r)%52;
+const lxy=(c,r,i)=>{if(r<0){const o=[[-.9,-.9],[-.9,.9],[.9,-.9],[.9,.9]][i];return[LY[c][0]+o[0],LY[c][1]+o[1]]}if(r<=50){const p=LP[lrel(c,r)];return[p[0]+.5,p[1]+.5]}if(r<=55){const p=LHC[c][r-51];return[p[0]+.5,p[1]+.5]}const d={R:[0,-.8],B:[-.8,0],Y:[0,.8],G:[.8,0]}[c],j=(i-1.5)*.2;return[7.5+d[0]+(d[0]?0:j),7.5+d[1]+(d[1]?0:j)]};
+const lmv=(g,c,d)=>g.pos[c].map((r,i)=>r<0?(d===6?i:-1):(r+d<=56?i:-1)).filter(i=>i>=0);
+const lmove=(g,ti)=>{const c=LK[g.turn],d=g.dice,p={...g.pos,[c]:[...g.pos[c]]},rel=p[c][ti],nr=rel<0?0:rel+d;let cap=false;p[c][ti]=nr;
+ if(nr<=50&&!LSAFE.has(lrel(c,nr))){const ix=lrel(c,nr);for(const o of LK)if(o!==c)p[o]=p[o].map(r=>{if(r>=0&&r<=50&&lrel(o,r)===ix){cap=true;return -1}return r})}
+ const win=p[c].every(r=>r===56),extra=d===6||cap||nr===56,nm_=g.nm[c];
+ return{...g,pos:p,rolled:false,dice:null,turn:win||extra?g.turn:(g.turn+1)%4,win:win?c:null,msg:cap?nm_+' captured a token! ⚔️':nr===56?nm_+' reached home 🏠':nm_+' moved'}};
+const linit=nm=>({pos:{R:[-1,-1,-1,-1],B:[-1,-1,-1,-1],Y:[-1,-1,-1,-1],G:[-1,-1,-1,-1]},turn:3,dice:null,rolled:false,win:null,nm,msg:'Your turn — roll the dice!'});
+const LDice=({v,col,on})=>html`<button onClick=${on} class="grid shrink-0" style=${{width:70,height:70,padding:10,gridTemplate:'repeat(3,1fr)/repeat(3,1fr)',background:'#fff',borderRadius:16,border:'4px solid '+col,boxShadow:'0 0 18px '+col,animation:'dr .5s'}}>${v?Array.from({length:9},(_,i)=>html`<span style=${{width:12,height:12,borderRadius:'50%',margin:'auto',background:LD[v].includes(i)?col:'transparent'}}></span>`):html`<span style=${{gridArea:'1/1/4/4',fontSize:32,margin:'auto'}}>🎲</span>`}</button>`;
+function LudoX({opp}){
+ const nms={R:'Sasuke',B:opp&&opp!=='AI Bot'?opp:'Sakura',Y:'Kakashi',G:'You'};
+ const [g,sG]=useState(()=>linit(nms));
+ useEffect(()=>{if(g.win)return;const c=LK[g.turn];
+  if(g.rolled&&!lmv(g,c,g.dice).length){const t=setTimeout(()=>sG(s=>({...s,rolled:false,dice:null,turn:(s.turn+1)%4,msg:s.nm[c]+' has no moves'})),1000);return()=>clearTimeout(t)}
+  if(c!=='G'){const t=setTimeout(()=>sG(s=>{if(!s.rolled){const d=1+Math.floor(Math.random()*6);return{...s,dice:d,rolled:true,msg:s.nm[c]+' rolled '+d}}
+   const mv=lmv(s,c,s.dice);let b=mv[0],bs=-1e9;mv.forEach(i=>{const r=s.pos[c][i],nr=r<0?0:r+s.dice;let sc=nr+(r<0?60:0)+(nr===56?80:0);if(nr<=50&&LSAFE.has(lrel(c,nr)))sc+=12;else if(nr<=50)for(const o of LK)if(o!==c)s.pos[o].forEach(q=>{if(q>=0&&q<=50&&lrel(o,q)===lrel(c,nr))sc+=100});if(sc>bs){bs=sc;b=i}});return lmove(s,b)}),900);return()=>clearTimeout(t)}},[g]);
+ const mine=g.turn===3&&!g.win,mv=mine&&g.rolled?lmv(g,'G',g.dice):[],cur=LK[g.turn];
+ const roll=()=>{if(!mine||g.rolled)return;const d=1+Math.floor(Math.random()*6);sG({...g,dice:d,rolled:true,msg:'You rolled '+d})};
+ const tap=(c,i)=>{if(c==='G'&&mv.includes(i))sG(lmove(g,i))};
+ const tk=[];LK.forEach(c=>g.pos[c].forEach((r,i)=>tk.push({c,i,r,xy:lxy(c,r,i)})));
+ const grp={};tk.forEach(t=>{if(t.r>=0&&t.r<56){const k=t.xy.join();(grp[k]=grp[k]||[]).push(t)}});Object.values(grp).forEach(a=>a.forEach((t,n)=>{if(a.length>1){t.xy=[t.xy[0],t.xy[1]+(n-(a.length-1)/2)*.32]}}));
+ const cell=(r,c,bg,k,star)=>html`<div key=${k} style=${{position:'absolute',left:c*100/15+'%',top:r*100/15+'%',width:100/15+'%',height:100/15+'%',background:bg,border:'1px solid rgba(110,60,20,.5)',boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'min(3.6vw,16px)',color:'#7a4a1a'}}>${star?'☆':''}</div>`;
+ const yard=(c)=>{const [y,x]=LY[c];return html`<div key=${'y'+c} style=${{position:'absolute',left:(x-3)*100/15+'%',top:(y-3)*100/15+'%',width:'40%',height:'40%',background:LCOL[c]}}><div style=${{position:'absolute',inset:'14%',background:'#fff',borderRadius:'14%'}}>${[[28.5,28.5],[28.5,71.5],[71.5,28.5],[71.5,71.5]].map(([a,b])=>html`<div style=${{position:'absolute',top:a+'%',left:b+'%',width:'26%',height:'26%',transform:'translate(-50%,-50%)',borderRadius:'50%',background:LCOL[c],opacity:.9}}></div>`)}</div></div>`};
+ return html`<div class="relative flex flex-col items-center gap-3 p-3" style="min-height:calc(100% - 52px);background:radial-gradient(circle at 50% 25%,#4a3020 0%,#1d1510 60%,#0d0a08 100%);color:#fff;overflow:hidden">
+ <span class="absolute text-3xl" style="left:10px;top:60px;animation:fl 3s infinite;opacity:.6">🌀</span><span class="absolute text-3xl" style="right:10px;bottom:70px;animation:fl 3.6s infinite;opacity:.6">🥷</span>
+ <div class="flex gap-2 w-full justify-center">${LK.map((c,i)=>html`<div class="flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold" style=${{background:'rgba(0,0,0,.45)',border:'2px solid '+(cur===c&&!g.win?LCOL[c]:'transparent'),boxShadow:cur===c&&!g.win?'0 0 12px '+LCOL[c]:'none'}}><span class="rounded-full flex items-center justify-center" style=${{width:22,height:22,background:LCOL[c]}}>${LEM[c]}</span>${g.nm[c]}<span style="color:#ffe9a8">${g.pos[c].filter(r=>r===56).length}/4</span></div>`)}</div>
+ <div class="relative w-full" style="max-width:440px;aspect-ratio:1;border:5px solid #ff8c1a;border-radius:16px;box-shadow:0 0 28px rgba(255,140,26,.5);background:#f6e6bf;overflow:hidden">
+  ${LK.map(yard)}
+  ${LP.map(([r,c],i)=>{const sc=[0,13,26,39].indexOf(i);return cell(r,c,sc>=0?LCOL[LK[sc]]:'#f6e6bf',i,LSAFE.has(i)&&sc<0)})}
+  ${LK.flatMap(k=>LHC[k].map(([r,c],i)=>cell(r,c,LCOL[k],k+i)))}
+  <svg class="absolute" style="left:40%;top:40%;width:20%;height:20%" viewBox="0 0 3 3"><polygon points="0,0 1.5,1.5 0,3" fill=${LCOL.R}/><polygon points="0,0 3,0 1.5,1.5" fill=${LCOL.B}/><polygon points="3,0 3,3 1.5,1.5" fill=${LCOL.Y}/><polygon points="0,3 3,3 1.5,1.5" fill=${LCOL.G}/></svg>
+  <div class="absolute flex items-center justify-center" style="left:46.5%;top:46.5%;width:7%;height:7%;border-radius:50%;background:#fff;font-size:min(3.6vw,16px)">🍥</div>
+  ${tk.map(t=>{const can=t.c==='G'&&mv.includes(t.i);return html`<button key=${t.c+t.i} onClick=${()=>tap(t.c,t.i)} style=${{position:'absolute',left:t.xy[1]*100/15+'%',top:t.xy[0]*100/15+'%',width:'5.4%',aspectRatio:'1',transform:'translate(-50%,-50%)'+(can?' scale(1.2)':''),borderRadius:'50%',background:'radial-gradient(circle at 35% 30%,#fff 0%,'+LCOL[t.c]+' 45%)',border:'2px solid #fff',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'min(3.2vw,14px)',transition:'left .4s,top .4s,transform .2s',zIndex:can?4:3,animation:can?'pu 1s infinite':'none',boxShadow:'0 2px 4px rgba(0,0,0,.5)'}}>${LEM[t.c]}</button>`})}
+ </div>
+ <div class="flex items-center gap-4"><${LDice} key=${g.msg} v=${g.dice} col=${LCOL[cur]} on=${roll}/><div style="max-width:200px"><div class="font-bold">${g.win?g.nm[g.win]+' wins! 🏆':g.msg}</div><div class="text-xs" style="color:#ffcf8a">${g.win?'':mine?(g.rolled?'Tap a glowing token':'Tap the dice to roll (6 to leave the yard)'):g.nm[cur]+' is playing…'}</div></div></div>
+ ${g.win&&html`<div class="absolute inset-0 flex flex-col items-center justify-center gap-4" style="background:rgba(0,0,0,.8);z-index:10"><div class="text-6xl">${g.win==='G'?'🎉':'💀'}</div><b class="text-2xl">${g.win==='G'?'You win!':g.nm[g.win]+' wins!'}</b><button class="rounded-full px-8 py-3 font-bold" style="background:linear-gradient(135deg,#ff9f1a,#e8470f)" onClick=${()=>sG(linit(nms))}>Play again</button></div>`}
+ </div>`}
+
+/* ---------- LUDO PRO (settings + rules) ---------- */
+const pact=ls=>ls.n==='2'?['B','G']:ls.n==='3'?['R','B','G']:['R','B','Y','G'];
+const ptm=(ls,c)=>ls.n==='2V2'?LK.indexOf(c)%2:c;
+const pmv=(g,c,d)=>{const none=g.pos[c].every(r=>r<0);return g.pos[c].map((r,i)=>r<0?(d===6||(g.ls.exit&&d===1&&none)?i:-1):(r+d<=56?i:-1)).filter(i=>i>=0)};
+const pdone=(g,c)=>LK.filter(k=>g.ls.n==='2V2'?ptm(g.ls,k)===ptm(g.ls,c):k===c).reduce((a,k)=>a+g.pos[k].filter(r=>r===56).length,0);
+const pfoe=(g,c,o)=>o!==c&&ptm(g.ls,o)!==ptm(g.ls,c);
+const pmove=(g,ti)=>{const c=g.act[g.turn],d=g.dice,p={...g.pos,[c]:[...g.pos[c]]},rel=p[c][ti],nr=rel<0?0:rel+d;let cap=false;p[c][ti]=nr;
+ if(nr<=50&&!(g.ls.safe&&LSAFE.has(lrel(c,nr)))){const ix=lrel(c,nr);for(const o of g.act)if(pfoe(g,c,o))p[o]=p[o].map(r=>{if(r>=0&&r<=50&&lrel(o,r)===ix){cap=true;return -1}return r})}
+ const n={...g,pos:p},win=pdone(n,c)>=g.ls.goals,ex=d===6||cap||nr===56,w=g.nm[c];
+ return{...n,rolled:false,dice:null,lost:false,six:ex?g.six:0,turn:win||ex?g.turn:(g.turn+1)%g.act.length,win:win?c:null,msg:cap?w+' captured a token! ⚔️':nr===56?w+' got a token home 🏠':w+(ex&&d===6?' moved — rolls again':' moved')}};
+const pbest=(s,c)=>{const mv=pmv(s,c,s.dice);let b=mv[0],bs=-1e9;mv.forEach(i=>{const r=s.pos[c][i],nr=r<0?0:r+s.dice,ix=lrel(c,nr),sf=s.ls.safe&&LSAFE.has(ix);let sc=nr+(r<0?60:0)+(nr===56?80:0)+(sf?12:0);if(nr<=50&&!sf)for(const o of s.act)if(pfoe(s,c,o))s.pos[o].forEach(q=>{if(q>=0&&q<=50&&lrel(o,q)===ix)sc+=100});if(sc>bs){bs=sc;b=i}});return b};
+const proll=s=>{const d=1+Math.floor(Math.random()*6),six=d===6?s.six+1:0,w=s.nm[s.act[s.turn]];return{...s,dice:d,rolled:true,six,lost:six>=3,msg:six>=3?w+' rolled three 6s — turn lost!':w+' rolled '+d}};
+const ppass=(s,m)=>({...s,rolled:false,dice:null,lost:false,six:0,turn:(s.turn+1)%s.act.length,msg:m});
+const pinit=(ls,nm)=>{const act=pact(ls),z=()=>[-1,-1,-1,-1];return{ls,act,nm,pos:{R:z(),B:z(),Y:z(),G:z()},turn:act.indexOf('G'),dice:null,rolled:false,lost:false,six:0,win:null,msg:'Your turn — roll the dice!'}};
+const LRow=({l,sub,v,set,o})=>html`<div class="mb-3"><div class="text-xs mu font-bold mb-1" style="letter-spacing:1px">${l}${sub&&html`<span style="font-weight:400;text-transform:none;letter-spacing:0"> · ${sub}</span>`}</div><div class="flex gap-2">${o.map(([k,t])=>html`<button class="pill flex-1 font-bold" style=${{background:v===k?'var(--a)':'transparent',color:v===k?'#fff':'var(--tx)',boxShadow:v===k?'0 0 12px var(--a)':'none'}} onClick=${()=>set(k)}>${t}</button>`)}</div></div>`;
+function LudoSet({onClose,onPlay}){
+ const [s,sS]=useState({m:'solo',n:'4',safe:true,exit:true,goals:4}),u=k=>v=>sS({...s,[k]:v});
+ return html`<${Sheet} title="🎲 Ludo · Game Setup" onClose=${onClose}>
+ <${LRow} l="GAME MODE" v="live" set=${()=>{}} o=${[['live','● LIVE']]}/>
+ <${LRow} l="PLAYERS" sub=${s.n==='2V2'?'teams: you + opposite colour':''} v=${s.n} set=${u('n')} o=${[['2','2'],['3','3'],['4','4'],['2V2','2V2']]}/>
+ <${LRow} l="SAFE SQUARES" sub="☆ protects from capture" v=${s.safe} set=${u('safe')} o=${[[true,'ON'],[false,'OFF']]}/>
+ <${LRow} l="1ST TURN EXIT" sub="ON: exit with a 1 or 6 on your opening" v=${s.exit} set=${u('exit')} o=${[[true,'ON'],[false,'OFF']]}/>
+ <${LRow} l="GOALS" sub="tokens needed home to win" v=${s.goals} set=${u('goals')} o=${[[2,'2'],[4,'4']]}/>
+ <${LRow} l="PLAY WITH" v=${s.m} set=${u('m')} o=${[['solo','🤖 Solo (bots)'],['friends','👥 Friends'],['random','🌍 Random']]}/>
+ <button class="gr glow w-full rounded-xl py-4 font-black text-lg mt-1" onClick=${()=>onPlay(s)}>PLAY</button><//>`}
+function LudoP({opp,ls}){
+ ls=ls||{n:'4',safe:true,exit:true,goals:4};
+ const nms={R:'Sasuke',B:opp&&opp!=='AI Bot'?opp:'Sakura',Y:'Kakashi',G:'You'};
+ const [g,sG]=useState(()=>pinit(ls,nms)),[tl,sTl]=useState(15);
+ const cur=g.act[g.turn],mine=cur==='G'&&!g.win,mv=mine&&g.rolled&&!g.lost?pmv(g,'G',g.dice):[];
+ useEffect(()=>{sTl(15)},[g.turn,g.rolled,g.win]);
+ useEffect(()=>{if(g.win)return;const t=setInterval(()=>sTl(x=>x-1),1000);return()=>clearInterval(t)},[g.win]);
+ useEffect(()=>{if(tl>0||g.win||g.act[g.turn]!=='G')return;sG(s=>s.act[s.turn]!=='G'?s:(!s.rolled?proll(s):(pmv(s,'G',s.dice).length?pmove(s,pbest(s,'G')):s)));sTl(15)},[tl]);
+ useEffect(()=>{if(g.win)return;const c=g.act[g.turn];
+  if(g.rolled&&(g.lost||!pmv(g,c,g.dice).length)){const t=setTimeout(()=>sG(s=>ppass(s,s.lost?s.msg:s.nm[c]+' has no moves')),1000);return()=>clearTimeout(t)}
+  if(c!=='G'){const t=setTimeout(()=>sG(s=>!s.rolled?proll(s):pmove(s,pbest(s,c))),900);return()=>clearTimeout(t)}},[g]);
+ const roll=()=>{if(mine&&!g.rolled)sG(proll(g))},tap=(c,i)=>{if(c==='G'&&mv.includes(i))sG(pmove(g,i))};
+ const tk=[];g.act.forEach(c=>g.pos[c].forEach((r,i)=>tk.push({c,i,r,xy:lxy(c,r,i)})));
+ const grp={};tk.forEach(t=>{if(t.r>=0&&t.r<56){const k=t.xy.join();(grp[k]=grp[k]||[]).push(t)}});Object.values(grp).forEach(a=>a.forEach((t,n)=>{if(a.length>1)t.xy=[t.xy[0],t.xy[1]+(n-(a.length-1)/2)*.32]}));
+ const cell=(r,c,bg,k,star)=>html`<div key=${k} style=${{position:'absolute',left:c*100/15+'%',top:r*100/15+'%',width:100/15+'%',height:100/15+'%',background:bg,border:'1px solid rgba(60,50,40,.55)',boxSizing:'border-box',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'min(3.6vw,16px)',color:'#555'}}>${star?'☆':''}</div>`;
+ const yard=c=>{const [y,x]=LY[c];return html`<div key=${'y'+c} style=${{position:'absolute',left:(x-3)*100/15+'%',top:(y-3)*100/15+'%',width:'40%',height:'40%',background:LCOL[c],opacity:g.act.includes(c)?1:.3}}><div style=${{position:'absolute',inset:'14%',background:'#fff',borderRadius:'14%'}}>${[[28.5,28.5],[28.5,71.5],[71.5,28.5],[71.5,71.5]].map(([a,b])=>html`<div style=${{position:'absolute',top:a+'%',left:b+'%',width:'26%',height:'26%',transform:'translate(-50%,-50%)',borderRadius:'50%',background:LCOL[c],opacity:.9}}></div>`)}</div></div>`};
+ const wt=g.win&&ptm(ls,g.win)===ptm(ls,'G');
+ return html`<div class="relative flex flex-col items-center gap-3 p-3" style="min-height:calc(100% - 52px);background:radial-gradient(circle at 50% 25%,#243448 0%,#121a26 60%,#080c12 100%);color:#fff;overflow:hidden">
+ <div class="flex gap-2 w-full justify-center flex-wrap">${g.act.map(c=>html`<div class="flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold" style=${{background:'rgba(0,0,0,.45)',border:'2px solid '+(cur===c&&!g.win?LCOL[c]:'transparent'),boxShadow:cur===c&&!g.win?'0 0 12px '+LCOL[c]:'none'}}><span class="rounded-full" style=${{width:14,height:14,background:LCOL[c],border:'2px solid #fff'}}></span>${g.nm[c]}${ls.n==='2V2'?html`<span style="color:#9ad">T${LK.indexOf(c)%2+1}</span>`:''}<span style="color:#ffe9a8">${pdone(g,c)}/${ls.goals}</span></div>`)}</div>
+ <div class="relative w-full" style="max-width:440px;aspect-ratio:1;border:5px solid #1f2d40;border-radius:14px;box-shadow:0 0 26px rgba(0,0,0,.7);background:#fff;overflow:hidden">
+  ${LK.map(yard)}
+  ${LP.map(([r,c],i)=>{const sc=[0,13,26,39].indexOf(i);return cell(r,c,sc>=0?LCOL[LK[sc]]:'#fff',i,LSAFE.has(i)&&sc<0&&ls.safe)})}
+  ${LK.flatMap(k=>LHC[k].map(([r,c],i)=>cell(r,c,LCOL[k],k+i)))}
+  ${ls.safe&&LK.map(k=>{const p=LP[LS[k]];return html`<div key=${'s'+k} class="absolute flex items-center justify-center" style=${{left:p[1]*100/15+'%',top:p[0]*100/15+'%',width:100/15+'%',height:100/15+'%',color:'#fff',fontSize:'min(3.6vw,16px)'}}>★</div>`})}
+  <svg class="absolute" style="left:40%;top:40%;width:20%;height:20%" viewBox="0 0 3 3"><polygon points="0,0 1.5,1.5 0,3" fill=${LCOL.R}/><polygon points="0,0 3,0 1.5,1.5" fill=${LCOL.B}/><polygon points="3,0 3,3 1.5,1.5" fill=${LCOL.Y}/><polygon points="0,3 3,3 1.5,1.5" fill=${LCOL.G}/></svg>
+  ${tk.map(t=>{const can=t.c==='G'&&mv.includes(t.i),col=LCOL[t.c];return html`<button key=${t.c+t.i} onClick=${()=>tap(t.c,t.i)} style=${{position:'absolute',left:t.xy[1]*100/15+'%',top:t.xy[0]*100/15+'%',width:'5.6%',aspectRatio:'1',transform:'translate(-50%,-50%)'+(can?' scale(1.22)':''),borderRadius:'50%',background:'radial-gradient(circle at 35% 30%,rgba(255,255,255,.75) 0%,'+col+' 55%)',border:'3px solid #fff',boxShadow:'inset 0 0 0 2px rgba(0,0,0,.25),inset 0 -3px 3px rgba(0,0,0,.3),0 3px 5px rgba(0,0,0,.6)',transition:'left .4s,top .4s,transform .2s',zIndex:can?4:3,animation:can?'pu 1s infinite':'none'}}><span style=${{position:'absolute',inset:'24%',borderRadius:'50%',border:'2px solid rgba(255,255,255,.8)',background:'rgba(0,0,0,.18)'}}></span></button>`})}
+ </div>
+ <div class="flex items-center gap-4"><${LDice} key=${g.msg} v=${g.dice} col=${LCOL[cur]} on=${roll}/><div style="max-width:210px"><div class="font-bold">${g.win?(wt?'You':g.nm[g.win])+(ls.n==='2V2'?' (team)':'')+' won! 🏆':g.msg}</div><div class="text-xs" style="color:#9fb3c8">${g.win?'':mine?(g.rolled?'Tap a glowing token':'Tap the dice to roll'):g.nm[cur]+' is playing…'}${g.six>0&&!g.win?' · 6s in a row: '+g.six+'/3':''}</div></div></div>
+ ${!g.win&&html`<div class="w-full" style="max-width:300px"><div class="flex justify-between text-xs mb-1" style="color:#9fb3c8"><span>${mine?'Your timer':g.nm[cur]}</span><span>${Math.max(tl,0)}s</span></div><div style="height:6px;background:rgba(255,255,255,.12);border-radius:9px;overflow:hidden"><div style=${{height:'100%',width:Math.max(tl,0)/15*100+'%',background:tl<=5?'#ff4d4d':LCOL[cur],transition:'width 1s linear'}}></div></div></div>`}
+ ${g.win&&html`<div class="absolute inset-0 flex flex-col items-center justify-center gap-4" style="background:rgba(0,0,0,.82);z-index:10"><div class="text-6xl">${wt?'🎉':'💀'}</div><b class="text-2xl">${wt?'You win!':g.nm[g.win]+(ls.n==='2V2'?"'s team wins!":' wins!')}</b><div class="text-sm" style="color:#9fb3c8">${ls.goals} tokens home · ${ls.n} players</div><button class="gr rounded-full px-8 py-3 font-bold" onClick=${()=>sG(pinit(ls,nms))}>Play again</button></div>`}
+ </div>`}
+
+/* ---------- UNO PRO: settings, N players, special cards ---------- */
+const SPK={shield:'SHIELD 🛡️',xray:'X-RAY 👁️'},SPO=[['shield','SHIELD'],['xray','X-RAY'],['dead','DEAD RED'],['boo','BOO BLUE']],AV=['🎭','🌸','🥷','🌙','🔥'];
+const USpec2=({c,w=68,hl,dim,on})=>{const R=c.v==='dead';return html`<button onClick=${on} class="shrink-0 relative" style=${{width:w,height:w*1.5,background:'#fff',borderRadius:w*.12,padding:w*.055,boxShadow:hl?'0 0 18px 3px #ffd54a':'0 2px 6px rgba(0,0,0,.5)',filter:dim?'brightness(.5)':'none',transform:hl?'translateY(-16px)':'none',transition:'.2s',cursor:on?'pointer':'default'}}><div class="w-full h-full relative flex items-center justify-center" style=${{background:R?'linear-gradient(160deg,#ff5a5a,#6e0010)':'linear-gradient(160deg,#6aa8ff,#14246a)',borderRadius:w*.08}}><span style=${{fontSize:w*.5,filter:'drop-shadow(0 0 6px '+(R?'#f00':'#8cf')+')'}}>${R?'💀':'👻'}</span><span class="absolute font-black text-white" style=${{bottom:w*.05,left:0,right:0,textAlign:'center',fontSize:w*.12,textShadow:'0 1px 2px #000'}}>${R?'DEAD RED':'BOO BLUE'}</span></div></button>`};
+const mkd=sp=>{const d=umk().filter(c=>c.c!=='W'||c.v==='wild'||c.v==='+4');if(sp.includes('shield'))for(let i=0;i<3;i++)d.push({c:'W',v:'shield'});if(sp.includes('xray'))for(let i=0;i<3;i++)d.push({c:'W',v:'xray'});if(sp.includes('dead'))for(let i=0;i<2;i++)d.push({c:'R',v:'dead'});if(sp.includes('boo'))for(let i=0;i<2;i++)d.push({c:'B',v:'boo'});return d.sort(()=>Math.random()-.5)};
+const mdr=(g,i,n)=>{let deck=[...g.deck];const h=[...g.pl[i].hand];for(let k=0;k<n;k++){if(!deck.length)deck=mkd(g.ls.sp);h.push(deck.pop())}return{...g,deck,pl:g.pl.map((p,j)=>j===i?{...p,hand:h}:p)}};
+const mnx=(g,t,s=1)=>{const L=g.pl.length;return((t+g.dir*s)%L+L)%L};
+const mlab=(c,col)=>c.c==='W'?(c.v==='wild'?'Wild → '+UN[col]:c.v==='+4'?'+4 → '+UN[col]:SPK[c.v]):c.v==='dead'?'Dead Red 💀':c.v==='boo'?'Boo Blue 👻':UN[c.c]+' '+c.v;
+const mplay=(g,i,k,col)=>{const c=g.pl[i].hand[k],L=g.pl.length,v=c.v,spc=v==='shield'||v==='xray';
+ let n={...g,pl:g.pl.map((q,j)=>j===i?{...q,hand:q.hand.filter((_,z)=>z!==k)}:q)};
+ if(!spc)n.top=c.c==='W'?{c:col||g.top.c,v}:c;
+ let msg=g.pl[i].name+' played '+mlab(c,n.top.c),nx=mnx(n,i),t=nx,blocked=false;
+ const hit=f=>{if(n.pl[nx].sh){n.pl=n.pl.map((q,j)=>j===nx?{...q,sh:false}:q);blocked=true;msg+=' — Shield blocked it! 🛡️'}else f()};
+ if(v==='+2')hit(()=>{n=mdr(n,nx,2)});else if(v==='+4')hit(()=>{n=mdr(n,nx,4)});else if(v==='dead')hit(()=>{n=mdr(n,nx,3)});else if(v==='⊘')hit(()=>{});
+ else if(v==='boo')hit(()=>{n=mdr(n,nx,2);n.dir=-n.dir});
+ else if(v==='⇄'){n.dir=-n.dir;t=L===2?i:mnx(n,i)}
+ else if(v==='shield')n.pl=n.pl.map((q,j)=>j===i?{...q,sh:true}:q);
+ else if(v==='xray'){if(i===0)n.xr=n.pl.filter((q,j)=>j&&q.hand.length).map(q=>q.hand[Math.floor(Math.random()*q.hand.length)]);else msg+=' 👀'}
+ if(['+2','+4','dead','⊘'].includes(v)&&!blocked)t=mnx(n,nx);
+ if(v==='boo'&&!blocked)t=mnx(n,i);
+ if(!n.pl[i].hand.length)n.win=i;
+ return{...n,turn:t,xr:t===0?null:n.xr,log:[...g.log,msg].slice(-3)}};
+const mdraw=(s,i)=>{const n=mdr(s,i,1),t=mnx(n,i);return{...n,turn:t,xr:t===0?null:n.xr,log:[...s.log,s.pl[i].name+' drew a card'].slice(-3)}};
+const mauto=(s,i)=>{const h=s.pl[i].hand;let k=h.findIndex(c=>c.c!=='W'&&uok(c,s.top));if(k<0)k=h.findIndex(c=>c.c==='W');if(k<0)return mdraw(s,i);let col;if(h[k].c==='W'){const m={R:0,Y:0,G:0,B:0};h.forEach(x=>{if(m[x.c]!==undefined)m[x.c]++});col=Object.keys(m).sort((a,b)=>m[b]-m[a])[0]}return mplay(s,i,k,col)};
+const minit=(ls,nm)=>{const L=ls.n==='2V2'?4:+ls.n,sp=ls.sp||[];let g={ls:{...ls,sp},pl:Array.from({length:L},(_,j)=>({name:j?nm[j-1]:'You',hand:[],sh:false,team:ls.n==='2V2'?j%2:j})),deck:mkd(sp),top:null,turn:0,dir:1,xr:null,items:1,pend:null,win:null,log:['Game started! 🍥']};for(let j=0;j<L;j++)g=mdr(g,j,7);if(sp.includes('shield'))g.pl[0].hand.push({c:'W',v:'shield'});if(sp.includes('xray'))g.pl[0].hand.push({c:'W',v:'xray'});do{g.top=g.deck.pop()}while(g.top.c==='W'||typeof g.top.v!=='number');return g};
+function UnoSet({onClose,onPlay}){
+ const [s,sS]=useState({gm:'turn',n:'2',sp:['shield','xray'],m:'solo'}),u=k=>v=>sS({...s,[k]:v}),has=k=>s.sp.includes(k),pb=a=>({background:a?'var(--a)':'transparent',color:a?'#fff':'var(--tx)',boxShadow:a?'0 0 12px var(--a)':'none'});
+ return html`<${Sheet} title="🃏 Uno · Game Setup" onClose=${onClose}>
+ <${LRow} l="GAME MODE" sub=${s.gm==='live'?'12s turn timer, fast bots':'relaxed, no timer'} v=${s.gm} set=${u('gm')} o=${[['turn','TURN-BASED'],['live','LIVE']]}/>
+ <${LRow} l="PLAYERS" sub=${s.n==='2V2'?'teams: you + opposite seat':''} v=${s.n} set=${u('n')} o=${[['2','2'],['3','3'],['4','4'],['6','6'],['2V2','2V2']]}/>
+ <div class="mb-3"><div class="text-xs mu font-bold mb-1" style="letter-spacing:1px">SPECIAL CARDS</div><div class="flex gap-2 flex-wrap"><button class="pill font-bold" style=${pb(!s.sp.length)} onClick=${()=>sS({...s,sp:[]})}>NONE</button><button class="pill font-bold" style=${pb(s.sp.length===4)} onClick=${()=>sS({...s,sp:SPO.map(x=>x[0])})}>ALL</button>${SPO.map(([k,t])=>html`<button class="pill font-bold" style=${pb(has(k)&&s.sp.length<4)} onClick=${()=>sS({...s,sp:has(k)?s.sp.filter(x=>x!==k):[...s.sp,k]})}>${t}</button>`)}</div><div class="mu text-xs mt-1">🛡️ blocks a hit · 👁️ peeks a card per rival · 💀 next draws 3 + skipped · 👻 next draws 2, order reverses</div></div>
+ <${LRow} l="PLAY WITH" v=${s.m} set=${u('m')} o=${[['solo','🤖 Solo (bots)'],['friends','👥 Friends'],['random','🌍 Random']]}/>
+ <button class="gr glow w-full rounded-xl py-4 font-black text-lg mt-1" onClick=${()=>onPlay(s)}>PLAY</button><//>`}
+function UnoP({opp,ls}){
+ ls=ls||{gm:'turn',n:'2',sp:['shield','xray']};
+ const names=[opp&&opp!=='AI Bot'?opp:'Sasuke','Sakura','Kakashi','Hinata','Itachi'];
+ const [g,setG]=useState(()=>minit(ls,names)),[emo,setEmo]=useState(null),[fx,sFx]=useState([]),[busy,sBusy]=useState(false),[tl,sTl]=useState(12),[wins,setWins]=useState(()=>{try{return JSON.parse(localStorage.getItem('oh-uno-wins'))||{}}catch(e){return{}}});
+ const rt=React.useRef(),pr=React.useRef(),dsc=React.useRef(),hr=React.useRef(),pv=React.useRef(g),tc=React.useRef({t:null,n:0}),sr=React.useRef({});
+ if(tc.current.t!==g.top)tc.current={t:g.top,n:tc.current.n+1};
+ const live=ls.gm==='live',me=g.pl[0],cur=g.turn,cp=g.pl[cur],mine=cur===0&&g.win===null&&g.pend===null;
+ const fly=(a,b,card)=>{const R=rt.current&&rt.current.getBoundingClientRect();if(!R||!a||!b)return;const A=a.getBoundingClientRect(),B=b.getBoundingClientRect(),id=Math.random();sFx(f=>[...f,{id,card,x:A.left+A.width/2-R.left-32,y:A.top+A.height/2-R.top-48,dx:B.left+B.width/2-A.left-A.width/2,dy:B.top+B.height/2-A.top-A.height/2,rt:Math.round(Math.random()*30-15)}]);setTimeout(()=>sFx(f=>f.filter(z=>z.id!==id)),340)};
+ const lock=()=>{sBusy(true);setTimeout(()=>sBusy(false),330)};
+ useEffect(()=>{const p=pv.current;pv.current=g;if(p===g||p.turn===0||p.win!==null)return;const j=p.turn;if(p.top!==g.top)fly(sr.current[j],dsc.current,g.top);else if(g.pl[j].hand.length>p.pl[j].hand.length)fly(pr.current,sr.current[j],null)},[g]);
+ useEffect(()=>{if(g.win===null)return;const w=g.pl[g.win],ks=g.pl.filter(q=>g.ls.n==='2V2'?q.team===w.team:q===w).map(q=>q.name);setWins(o=>{const n={...o};ks.forEach(k=>{n[k]=(n[k]||0)+1});try{localStorage.setItem('oh-uno-wins',JSON.stringify(n))}catch(e){}return n})},[g.win]);
+ useEffect(()=>{if(g.turn!==0&&g.win===null){const t=setTimeout(()=>setG(s=>s.turn===0||s.win!==null?s:mauto(s,s.turn)),live?750:1200);return()=>clearTimeout(t)}},[g]);
+ useEffect(()=>{sTl(12)},[g.turn,g.win]);
+ useEffect(()=>{if(!live||g.win!==null)return;const t=setInterval(()=>sTl(x=>x-1),1000);return()=>clearInterval(t)},[g.win]);
+ useEffect(()=>{if(tl>0||!live||g.win!==null||g.turn!==0)return;setG(s=>s.turn===0?mauto({...s,pend:null},0):s);sTl(12)},[tl]);
+ const click=(k,e)=>{const c=me.hand[k];if(!mine||busy||!uok(c,g.top))return;if(c.c==='W'&&c.v!=='xray'&&c.v!=='shield')setG({...g,pend:k});else{if(e&&e.currentTarget)fly(e.currentTarget,dsc.current,c);lock();setG(mplay(g,0,k))}};
+ const draw=()=>{if(!mine||busy)return;fly(pr.current,hr.current,null);lock();setG(mdraw(g,0))};
+ const item=()=>mine&&g.items>0&&setG({...g,items:0,xr:g.pl.filter((q,j)=>j&&q.hand.length).map(q=>q.hand[Math.floor(Math.random()*q.hand.length)]),log:[...g.log,'You used X-Ray 👁️'].slice(-3)});
+ const react=()=>{setEmo(['😄','😎','🔥','😭','👏','🍥'][Math.floor(Math.random()*6)]);setTimeout(()=>setEmo(null),1600)};
+ const opps=g.pl.map((p,j)=>[p,j]).filter(x=>x[1]>0),fw=opps.length===1?48:opps.length<=3?34:24,wp=g.win!==null?g.pl[g.win]:null,wt=wp&&(g.ls.n==='2V2'?wp.team===0:g.win===0);
+ return html`<div ref=${rt} class="relative flex flex-col justify-between overflow-hidden" style="min-height:calc(100% - 52px);background:radial-gradient(circle at 50% 45%,#2b4650 0%,#17272e 55%,#0c161b 100%);color:#fff">
+ <div key=${g.turn+'-'+g.win} class="flex items-center gap-3 mx-3 mt-2 px-4 py-2 rounded-2xl" style=${{background:cur===0?'linear-gradient(90deg,#2f8cff,#1b5fd1)':'linear-gradient(90deg,#ff9f1a,#e8470f)',animation:'upop .35s both',boxShadow:'0 0 16px '+(cur===0?'#2f8cff':'#ff9f1a')}}><div class="rounded-full flex items-center justify-center text-2xl" style="width:42px;height:42px;background:rgba(255,255,255,.22);border:2px solid #fff">${cur===0?'🦊':AV[(cur-1)%5]}</div><div class="flex-1"><b class="text-lg">${g.win!==null?'Game over':cur===0?'Your Turn':cp.name+'’s Turn'}</b><div class="text-xs" style="opacity:.9">${g.win!==null?wp.name+' won!':cur===0?'Play a glowing card or draw':'Waiting for '+cp.name+'…'}</div></div><div class="text-xs font-bold text-right" style="line-height:1.4"><div>You 🏆 ${wins.You||0}</div><div>${live?'⏱ '+(cur===0?Math.max(tl,0)+'s':'LIVE'):'Turn-based'}</div></div></div>
+ ${fx.map(f=>html`<div key=${f.id} class="absolute pointer-events-none" style=${{left:f.x,top:f.y,zIndex:20,'--dx':f.dx+'px','--dy':f.dy+'px','--rt':f.rt+'deg',animation:'ufly .32s ease-in-out forwards'}}>${f.card?html`<${UCard} c=${f.card} w=${64}/>`:html`<${UBack} w=${64}/>`}</div>`)}
+ <div class="flex pt-1 px-1">${opps.map(([p,j])=>html`<div key=${j} ref=${el=>{sr.current[j]=el}} class="flex flex-col items-center" style=${{width:100/opps.length+'%'}}><div class="flex justify-center w-max" style="max-width:100%;overflow:hidden">${p.hand.slice(0,opps.length>3?6:8).map((c,z)=>html`<div style=${{marginLeft:z?-fw*.55:0}}>${g.xr&&g.xr.includes(c)?html`<${UCard} c=${c} w=${fw}/>`:html`<${UBack} w=${fw}/>`}</div>`)}</div><div class="rounded-full flex items-center justify-center text-xl mt-1" style=${{width:40,height:40,background:'#eee',border:'3px solid '+(cur===j&&g.win===null?'#ff9f1a':'transparent'),animation:cur===j&&g.win===null?'pu 1s infinite':'none'}}>${AV[(j-1)%5]}</div><div class="text-xs font-bold truncate" style="max-width:100%">${p.name}${g.ls.n==='2V2'?' T'+(p.team+1):''}</div><div class="text-xs" style="color:#ffe9a8">${p.sh?'🛡️ ':''}${p.hand.length} · 🏆${wins[p.name]||0}</div></div>`)}</div>
+ <div class="relative flex items-center justify-center gap-5" style="height:230px">
+  <div class="absolute" style="left:50%;top:50%;width:270px;height:270px;margin:-135px 0 0 -135px;border-radius:50%;border:2px dashed rgba(255,150,40,.4);animation:spin 40s linear infinite"></div>
+  <div class="absolute text-9xl" style="opacity:.07">🍥</div>
+  <span class="absolute text-3xl" style="left:14px;top:8px;animation:fl 3s infinite">🌀</span><span class="absolute text-3xl" style="right:14px;bottom:8px;animation:fl 3.5s infinite">⭐</span>
+  <span class="absolute font-black" style="left:46px;top:6px;font-size:60px;color:rgba(255,255,255,.17)">${g.dir>0?'↻':'↺'}</span><span class="absolute font-black" style="right:46px;bottom:0;font-size:60px;color:rgba(255,255,255,.17)">${g.dir>0?'↻':'↺'}</span>
+  <button ref=${pr} onClick=${draw} class="relative rounded-lg" style=${{padding:6,background:mine?'#5ec8ff':'transparent',boxShadow:mine?'0 0 18px #5ec8ff':'none'}}><${UBack} w=${80}/></button>
+  <div ref=${dsc} key=${tc.current.n} style=${{animation:'upop .35s .3s both'}}><${UCard} c=${g.top} w=${100}/></div></div>
+ <div class="text-center text-base font-semibold px-3" style="min-height:76px">${g.log.map((l,i)=>html`<div style=${{opacity:.35+.65*(i+1)/g.log.length}}>${l}</div>`)}</div>
+ <div class="overflow-x-auto sc"><div ref=${hr} class="flex w-max mx-auto px-8 pt-5 pb-1">${me.hand.map((c,k)=>html`<div style=${{marginLeft:k?-30:0}}><${UCard} c=${c} w=${70} hl=${mine&&uok(c,g.top)} dim=${mine&&!uok(c,g.top)} on=${e=>click(k,e)}/></div>`)}</div></div>
+ <div class="relative flex flex-col items-center py-3">
+  <button onClick=${item} class="absolute left-0 bottom-4 flex items-center gap-2 px-4 py-3 font-black" style=${{background:'#000',borderRadius:'0 14px 14px 0',opacity:g.items?1:.5}}><span class="text-2xl">⭐</span>ITEMS<span class="text-xs" style="color:#7fe3ff">👁️×${g.items}</span></button>
+  <button onClick=${react} class="absolute right-0 bottom-4 text-4xl px-2 py-1" style="background:#000;border-radius:30px 0 0 30px">😄</button>
+  ${emo&&html`<div class="absolute text-5xl" style="top:-34px;animation:pop .3s">${emo}</div>`}
+  <div class="rounded-full flex items-center justify-center text-4xl" style=${{width:68,height:68,border:'4px solid #2f8cff',background:'linear-gradient(135deg,#ff9f1a,#e8470f)',animation:mine?'pu 1s infinite':'none'}}>🦊</div>
+  <div class="font-bold px-5 py-1 rounded-full -mt-2" style=${{background:mine?'#2f8cff':'#37474f'}}>${me.sh?'🛡️ ':''}${cur===0?'Your Turn':cp.name+'…'}</div></div>
+ ${g.pend!==null&&html`<div class="absolute inset-0 flex flex-col items-center justify-center gap-4" style="background:rgba(0,0,0,.75);z-index:5"><b class="text-xl">Choose a colour</b><div class="grid grid-cols-2 gap-4">${Object.keys(UC).map(k=>html`<button class="rounded-full" style=${{width:80,height:80,background:UC[k][0],border:'4px solid #fff'}} onClick=${()=>{fly(hr.current,dsc.current,me.hand[g.pend]);lock();setG(mplay({...g,pend:null},0,g.pend,k))}}></button>`)}</div></div>`}
+ ${g.win!==null&&html`<div class="absolute inset-0 flex flex-col items-center justify-center gap-3" style="background:rgba(0,0,0,.82);z-index:5"><div class="text-6xl">${wt?'🎉':'💀'}</div><b class="text-2xl">${wt?'You win!':wp.name+(g.ls.n==='2V2'?'’s team wins!':' wins!')}</b><div class="text-sm" style="color:#ffe9a8">${g.pl.map(q=>q.name+' 🏆 '+(wins[q.name]||0)).join('  ·  ')}</div><button class="rounded-full px-8 py-3 font-bold" style="background:linear-gradient(135deg,#ff9f1a,#e8470f)" onClick=${()=>setG(minit(ls,names))}>Play again</button></div>`}
+ </div>`}
+
+function Play({g,mode,onExit,ls}){
+ const [st,setSt]=useState(mode==='solo'?'game':'lobby'),[opp,setOpp]=useState(mode==='solo'?'AI Bot':null);
+ const code=React.useMemo(()=>'OTK-'+Math.random().toString(36).slice(2,6).toUpperCase(),[]);
+ useEffect(()=>{if(mode==='random'){const t=setTimeout(()=>setOpp(P[1+Math.floor(Math.random()*4)].n),2200);return()=>clearTimeout(t)}},[]);
+ const G={uno:UnoP,bowl:Bowl,ludo:LudoP}[g.id];
+ return html`<div class="absolute inset-0 z-40 bg overflow-y-auto"><div class="flex items-center gap-2 p-3"><button onClick=${onExit}><${I} n="back"/></button><b>${g.e} ${g.n}</b></div>
+ ${st==='game'?html`<${G} opp=${opp} ls=${ls}/>`:html`<div class="p-5 text-center">
+  ${mode==='friends'&&html`<div class="cd p-4 mb-4"><div class="mu text-sm">Share this room code</div><div class="text-3xl font-black ac tracking-widest my-2">${code}</div></div>`}
+  <div class="flex justify-around my-6"><div><div class="gr w-16 h-16 rounded-full flex items-center justify-center text-3xl mx-auto">🦊</div><div class="text-sm mt-1">You</div></div><div class="self-center ac font-black">VS</div><div><div class="cd w-16 h-16 rounded-full flex items-center justify-center text-3xl mx-auto">${opp?'🎭':'⏳'}</div><div class="text-sm mt-1">${opp||(mode==='random'?'Searching…':'Waiting…')}</div></div></div>
+  ${mode==='friends'&&!opp&&html`<button class="pill mb-3" onClick=${()=>setOpp('NekoMimi')}>Simulate friend joining</button>`}
+  <div><button disabled=${!opp} class="gr rounded-full px-8 py-3 font-bold" style=${{opacity:opp?1:.4}} onClick=${()=>setSt('game')}>Start match</button></div></div>`}</div>`}
+
+/* ---------- APP ---------- */
+function App({user,onLogout}){
+ const [th,sTh]=useState(()=>{try{return localStorage.getItem('oh-theme')||'cyber'}catch(e){return 'cyber'}});
+ useEffect(()=>{document.documentElement.dataset.t=th;try{localStorage.setItem('oh-theme',th)}catch(e){}},[th]);
+ const [tab,sTab]=useState('home'),[dubs,sDubs]=useState(D0),[likes,sLikes]=useState({}),[sheet,sSheet]=useState(null),[toast,sToast]=useState(''),[q,sQ]=useState(null),[story,sStory]=useState(null),[stories,sStories]=useState([0,1,3,4]);
+ const [thr,sThr]=useState(T0),[cat,sCat]=useState('All'),[dm,sDm]=useState(null),[ms,sMs]=useState(MS0),[st,sSt]=useState(false),[game,sGame]=useState(null),[play,sPlay]=useState(null),[txt,sTxt]=useState(''),[f,sF]=useState({t:'',a:'',l:'Hindi',b:'',c:'Theories'});
+ const tst=m=>{sToast(m);setTimeout(()=>sToast(''),1800)};
+ const send=(i,t)=>{if(!t)return;sMs(m=>({...m,[i]:[...(m[i]||[]),{me:1,t}]}));setTimeout(()=>sMs(m=>({...m,[i]:[...m[i],{me:0,t:['Haha nice! 😂','Send more dubs!','⚡⚡','Let\'s collab soon 🎙️'][Math.floor(Math.random()*4)]}]})),1200)};
+ const unread=3;
+ useEffect(()=>{if(user)tst('Welcome, @'+user.username+' 🍥')},[]);
+ const list=dubs.filter(d=>!q||(d.anime+d.scene+nm(d.u)).toLowerCase().includes(q.toLowerCase()));
+ const GM=[{id:'uno',n:'Anime Uno',e:'🃏',d:'Match colours & numbers · playable'},{id:'ludo',n:'Ludo',e:'🎲',d:'Classic race to home · lobby + dice'},{id:'bowl',n:'Bowling',e:'🎳',d:'5 frames vs opponent · playable'}];
+ const nav=[['home','home','Home'],['comm','users','Community'],['post','plus',''],['games','game','Games'],['me','user','Profile']];
+ const cts=['All','Theories','Fan-Dubs','Recommendations'];
+ const openT=sheet&&sheet.t==='thr'?thr.find(x=>x.id===sheet.id):null,openC=sheet&&sheet.t==='cm'?dubs.find(x=>x.id===sheet.id):null;
+ return html`<div class="h-full flex justify-center" style="background:#000"><div class="bg relative w-full max-w-[430px] h-full flex flex-col overflow-hidden md:border-x" style="border-color:color-mix(in srgb,var(--a) 40%,transparent)">
+ <div class="flex items-center justify-between px-4 py-3 shrink-0"><span class="lg text-2xl">OtakuHub</span><div class="flex gap-4 items-center">
+  <button onClick=${()=>sQ(q===null?'':null)}><${I} n="search"/></button><button onClick=${()=>sSheet({t:'th'})} class="ac"><${I} n="pal"/></button>
+  <button class="relative" onClick=${()=>sDm('list')}><${I} n="send"/><span class="absolute -top-2 -right-2 gr rounded-full text-[10px] w-4 h-4 flex items-center justify-center">${unread}</span></button></div></div>
+ ${q!==null&&html`<div class="px-4 pb-2"><input class="inp" autofocus placeholder="Search anime, scenes, creators…" value=${q} onInput=${e=>sQ(e.target.value)}/></div>`}
+ <div class="flex-1 overflow-y-auto sc px-4 pb-24">
+ ${tab==='home'&&html`<div>
+  <div class="flex gap-3 overflow-x-auto sc py-2 mb-2">
+   <button class="shrink-0 text-center" onClick=${()=>{sStories(s=>[-1,...s.filter(x=>x!==-1)]);tst('Story posted for 24h ✨')}}><div class="w-16 h-16 rounded-full border-2 border-dashed flex items-center justify-center ac" style="border-color:var(--a)"><${I} n="plus"/></div><div class="text-[11px] mt-1">Add Story</div></button>
+   ${stories.map(u=>html`<button class="shrink-0 text-center" onClick=${()=>sStory(u)}><div class="gr rounded-full p-[3px]"><div class="rounded-full flex items-center justify-center text-2xl w-[58px] h-[58px]" style="background:var(--card)">${em(u)}</div></div><div class="text-[11px] mt-1 w-16 truncate">${u<0?'Your story':nm(u)}</div></button>`)}</div>
+  ${list.map(d=>html`<${Video} key=${d.id} d=${d} liked=${likes[d.id]} onLike=${()=>sLikes({...likes,[d.id]:!likes[d.id]})} onCm=${()=>sSheet({t:'cm',id:d.id})} onShare=${()=>tst('Link copied 🔗')}/>`)}
+  ${!list.length&&html`<div class="mu text-center py-10">No dubs found 🥲</div>`}</div>`}
+ ${tab==='comm'&&html`<div><div class="flex gap-2 overflow-x-auto sc py-2">${cts.map(c=>html`<button class="pill" style=${{background:cat===c?'var(--a)':'',color:cat===c?'#fff':''}} onClick=${()=>sCat(c)}>${c}</button>`)}</div>
+  <button class="gr w-full rounded-xl py-2 my-2 font-bold" onClick=${()=>sSheet({t:'nt'})}>+ New Discussion</button>
+  ${thr.filter(x=>cat==='All'||x.cat===cat).map(x=>html`<div class="cd p-3 mb-3" onClick=${()=>sSheet({t:'thr',id:x.id})}><div class="text-xs ac mb-1">${x.cat} · ${nm(x.by)}</div><b>${x.title}</b><div class="mu text-xs mt-2">▲ ${x.likes} · 💬 ${x.r.length} replies</div></div>`)}</div>`}
+ ${tab==='games'&&html`<div><div class="font-black text-xl my-2">Game Zone 🎮</div>${GM.map(g=>html`<button class="cd w-full p-4 mb-3 flex items-center gap-4 text-left" onClick=${()=>sGame(g)}><span class="text-4xl">${g.e}</span><div><b>${g.n}</b><div class="mu text-xs">${g.d}</div></div></button>`)}</div>`}
+ ${tab==='me'&&html`<div class="pt-2"><div class="text-center"><div class="mx-auto w-fit"><${Av} u=${-1} s=${80}/></div><b class="block mt-2 text-lg">${user?'@'+user.username:'you_otaku'}</b>${user&&html`<button class="pill mt-2" onClick=${onLogout}>${user.guest?'Exit guest mode':'Log out'}</button>`}<div class="mu text-sm">Aspiring voice actor 🎙️</div></div>
+  <div class="flex justify-around my-4 text-center">${[['Dubs',dubs.filter(d=>d.u<0).length],['Followers','1.2K'],['Likes','8.4K']].map(([a,b])=>html`<div><b class="ac text-lg">${b}</b><div class="mu text-xs">${a}</div></div>`)}</div>
+  <b>Theme</b><div class="grid grid-cols-2 gap-2 my-2">${TH.map(t=>html`<button class="cd p-2 text-xs flex items-center gap-2" style=${{borderColor:th===t[0]?'var(--a)':'',borderWidth:th===t[0]?2:1}} onClick=${()=>sTh(t[0])}><span class="w-5 h-5 rounded-full" style=${{background:'linear-gradient(135deg,'+t[2]+','+t[3]+')'}}></span>${t[1]}</button>`)}</div>
+  <b>My dubs</b>${dubs.filter(d=>d.u<0).map(d=>html`<div class="cd p-3 my-2 text-sm">${d.e} ${d.scene} · ${d.lang}</div>`)}${!dubs.some(d=>d.u<0)&&html`<div class="mu text-sm py-3">Nothing yet — tap the glowing + to upload!</div>`}</div>`}
+ </div>
+ <div class="absolute bottom-0 left-0 right-0 flex items-end justify-around px-2 pt-2 pb-3 z-30" style="background:var(--card);border-top:1px solid color-mix(in srgb,var(--a) 30%,transparent)">
+  ${nav.map(([k,ic,l])=>k==='post'?html`<button class="gr glow rounded-full w-14 h-14 -mt-7 flex items-center justify-center" onClick=${()=>sSheet({t:'post'})}><${I} n="plus" s=${28}/></button>`:html`<button class="flex flex-col items-center text-[11px] w-16" style=${{color:tab===k?'var(--a)':'var(--mu)'}} onClick=${()=>sTab(k)}><${I} n=${ic}/>${l}</button>`)}</div>
+
+ ${sheet&&sheet.t==='th'&&html`<${Sheet} title="Choose your theme" onClose=${()=>sSheet(null)}>${TH.map(t=>html`<button class="cd w-full p-3 mb-2 flex items-center gap-3" style=${{borderColor:th===t[0]?'var(--a)':'',borderWidth:th===t[0]?2:1}} onClick=${()=>{sTh(t[0]);sSheet(null)}}><span class="w-8 h-8 rounded-full" style=${{background:'linear-gradient(135deg,'+t[2]+','+t[3]+')'}}></span>${t[1]}</button>`)}<//>`}
+ ${openC&&html`<${Sheet} title=${'Comments ('+openC.cm.length+')'} onClose=${()=>sSheet(null)}>${openC.cm.map(c=>html`<div class="flex gap-2 mb-3"><${Av} u=${c[0]} s=${28}/><div><b class="text-xs">${nm(c[0])}</b><div class="text-sm">${c[1]}</div></div></div>`)}
+  <div class="flex gap-2"><input class="inp" placeholder="Add a comment…" value=${txt} onInput=${e=>sTxt(e.target.value)}/><button class="gr rounded-xl px-4" onClick=${()=>{if(!txt)return;sDubs(dubs.map(d=>d.id===openC.id?{...d,cm:[...d.cm,[-1,txt]]}:d));sTxt('')}}>Post</button></div><//>`}
+ ${sheet&&sheet.t==='post'&&html`<${Sheet} title="Upload fan-dub" onClose=${()=>sSheet(null)}><div class="cd p-6 text-center mu mb-3">🎬 Tap to choose video (demo)</div>
+  <input class="inp mb-2" placeholder="Title / scene" onInput=${e=>sF({...f,t:e.target.value})}/><input class="inp mb-2" placeholder="Anime name" onInput=${e=>sF({...f,a:e.target.value})}/>
+  <div class="flex gap-2 mb-3">${['Hindi','English','Japanese'].map(l=>html`<button class="pill" style=${{background:f.l===l?'var(--a)':'',color:f.l===l?'#fff':''}} onClick=${()=>sF({...f,l})}>${l}</button>`)}</div>
+  <button class="gr w-full rounded-xl py-3 font-bold" onClick=${()=>{sDubs([{id:Date.now(),u:-1,anime:f.a||'Anime',scene:f.t||'My Dub',lang:f.l,likes:0,e:'🎙️',g:'linear-gradient(135deg,var(--a),var(--c))',cm:[]},...dubs]);sSheet(null);sTab('home');tst('Dub uploaded! 🚀')}}>Upload</button><//>`}
+ ${sheet&&sheet.t==='nt'&&html`<${Sheet} title="New discussion" onClose=${()=>sSheet(null)}><input class="inp mb-2" placeholder="Title" onInput=${e=>sF({...f,t:e.target.value})}/>
+  <div class="flex gap-2 mb-3 overflow-x-auto sc">${cts.slice(1).map(c=>html`<button class="pill" style=${{background:f.c===c?'var(--a)':'',color:f.c===c?'#fff':''}} onClick=${()=>sF({...f,c})}>${c}</button>`)}</div>
+  <button class="gr w-full rounded-xl py-3 font-bold" onClick=${()=>{if(!f.t)return;sThr([{id:Date.now(),cat:f.c,title:f.t,by:-1,likes:0,r:[]},...thr]);sSheet(null);tst('Thread created')}}>Post thread</button><//>`}
+ ${openT&&html`<${Sheet} title=${openT.cat} onClose=${()=>sSheet(null)}><b class="block mb-3">${openT.title}</b>${openT.r.map(r=>html`<div class="flex gap-2 mb-3"><${Av} u=${r[0]} s=${28}/><div><b class="text-xs">${nm(r[0])}</b><div class="text-sm">${r[1]}</div></div></div>`)}
+  <div class="flex gap-2"><input class="inp" placeholder="Reply…" value=${txt} onInput=${e=>sTxt(e.target.value)}/><button class="gr rounded-xl px-4" onClick=${()=>{if(!txt)return;sThr(thr.map(x=>x.id===openT.id?{...x,r:[...x.r,[-1,txt]]}:x));sTxt('')}}>Reply</button></div><//>`}
+ ${game&&!play&&game.id==='uno'&&html`<${UnoSet} onClose=${()=>sGame(null)} onPlay=${s=>sPlay({g:game,m:s.m,ls:s})}/>`}
+ ${game&&!play&&game.id==='ludo'&&html`<${LudoSet} onClose=${()=>sGame(null)} onPlay=${s=>sPlay({g:game,m:s.m,ls:s})}/>`}
+ ${game&&!play&&game.id==='bowl'&&html`<${Sheet} title=${game.e+' '+game.n} onClose=${()=>sGame(null)}>${[['solo','🤖 Play Solo (vs AI Bot)'],['friends','👥 Play with Friends (room code)'],['random','🌍 Random Matchmaking']].map(([m,l])=>html`<button class="cd w-full p-4 mb-2 text-left font-bold" onClick=${()=>sPlay({g:game,m})}>${l}</button>`)}<//>`}
+ ${play&&html`<${Play} g=${play.g} mode=${play.m} ls=${play.ls} onExit=${()=>{sPlay(null);sGame(null)}}/>`}
+
+ ${dm&&html`<div class="absolute inset-0 z-40 bg flex flex-col"><div class="flex items-center gap-3 p-3 shrink-0"><button onClick=${()=>dm==='list'?sDm(null):sDm('list')}><${I} n="back"/></button><b>${dm==='list'?'Messages':nm(dm)}</b></div>
+  ${dm==='list'?html`<div class="overflow-y-auto px-3">${P.map((p,i)=>html`<button class="flex items-center gap-3 w-full py-3 text-left" onClick=${()=>sDm(i)}><div class="relative"><${Av} u=${i} s=${46}/><span class="absolute bottom-0 right-0 w-3 h-3 rounded-full border-2" style=${{background:p.on?'#22c55e':'#6b7280',borderColor:'var(--bg)'}}></span></div><div class="flex-1 min-w-0"><b class="text-sm">${p.n}</b><div class="mu text-xs truncate">${(ms[i]||[{t:'Say hi 👋'}]).slice(-1)[0].t}</div></div></button>`)}</div>`:html`<div class="flex-1 overflow-y-auto px-3 flex flex-col gap-2">${(ms[dm]||[]).map(m=>html`<div class="max-w-[75%] px-3 py-2 rounded-2xl text-sm ${m.me?'self-end gr':'self-start cd'}">${m.t}</div>`)}</div>
+   ${st&&html`<div class="flex gap-2 px-3 py-2 overflow-x-auto sc">${ST.map(s=>html`<button class="text-3xl" onClick=${()=>{send(dm,s);sSt(false)}}>${s}</button>`)}</div>`}
+   <div class="flex gap-2 p-3 items-center shrink-0"><button class="text-xl" onClick=${()=>sSt(!st)}>😀</button><button title="Share dub" onClick=${()=>send(dm,'📹 Shared: '+dubs[0].scene)}><${I} n="share"/></button><input class="inp" placeholder="Message…" value=${txt} onInput=${e=>sTxt(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter'){send(dm,txt);sTxt('')}}}/><button class="gr rounded-full w-10 h-10 flex items-center justify-center shrink-0" onClick=${()=>{send(dm,txt);sTxt('')}}><${I} n="send" s=${18}/></button></div>`}</div>`}
+
+ ${story!==null&&html`<${StoryV} u=${story} onClose=${()=>sStory(null)}/>`}
+ ${toast&&html`<div class="absolute top-16 left-1/2 -translate-x-1/2 z-[60] gr rounded-full px-4 py-2 text-sm font-bold">${toast}</div>`}
+ </div></div>`}
+
+function StoryV({u,onClose}){
+ useEffect(()=>{const t=setTimeout(onClose,3500);return()=>clearTimeout(t)},[]);
+ const e=['🍥','⚔️','🌸','🌊','🏴‍☠️'][Math.abs(u)%5];
+ return html`<div class="absolute inset-0 z-[70] flex flex-col items-center justify-center text-white" style="background:linear-gradient(160deg,var(--a),var(--c))" onClick=${onClose}>
+ <div class="absolute top-3 left-3 right-3 h-1 bg-white/30 rounded"><div class="h-full bg-white rounded" style="animation:pg 3.5s linear forwards"></div></div>
+ <div class="absolute top-8 left-4 flex items-center gap-2"><${Av} u=${u} s=${32}/><b>${nm(u)}</b><span class="text-xs opacity-70">· 2h</span></div>
+ <div class="text-9xl">${e}</div><div class="mt-4 font-black text-xl bg-black/30 px-4 py-1 rounded-full">${u<0?'My new dub drops soon!':'Episode hype! 🔥'}</div></div>`}
+IC.eye="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z";IC.eyeoff="M17.9 17.9A10.9 10.9 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22";
+const sha=async t=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return btoa(unescape(encodeURIComponent(t)))}};
+const lsG=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function AuthPage({onIn}){
+ const [mode,sM]=useState('in'),[un,sUn]=useState(''),[mail,sMail]=useState(''),[id,sId]=useState(''),[pw,sPw]=useState(''),[show,sShow]=useState(false),[busy,sB]=useState(false),[err,sErr]=useState('');
+ const go=async()=>{sErr('');sB(true);try{const users=lsG('oh-users',[]);
+  if(mode==='up'){const name=un.trim().replace(/^@/,'').toLowerCase(),e2=mail.trim().toLowerCase();
+   if(!/^[a-z0-9_.]{3,20}$/.test(name))throw 'Username: 3-20 letters, numbers, _ or .';
+   if(!/^\S+@\S+\.\S+$/.test(e2))throw 'Enter a valid email';
+   if(pw.length<6)throw 'Password must be at least 6 characters';
+   if(users.some(x=>x.username===name))throw '@'+name+' is already taken';
+   if(users.some(x=>x.email===e2))throw 'This email is already registered';
+   lsS('oh-users',[...users,{username:name,email:e2,h:await sha(pw)}]);onIn({username:name},true);return}
+  const k=id.trim().replace(/^@/,'').toLowerCase(),h=await sha(pw),m=users.find(x=>(x.username===k||x.email===k)&&x.h===h);
+  if(!m)throw 'Wrong username/email or password';onIn({username:m.username},true);
+  }catch(e){sErr(String(e&&e.message||e));sB(false)}};
+ const line=html`<div class="flex-1 h-px" style="background:currentColor;opacity:.3"></div>`;
+ return html`<div class="h-full bg overflow-y-auto relative"><span class="absolute text-4xl" style="left:16px;top:24px;animation:fl 3s infinite;opacity:.5">🍥</span><span class="absolute text-4xl" style="right:16px;top:60px;animation:fl 3.6s infinite;opacity:.5">🌀</span><span class="absolute text-3xl" style="left:24px;bottom:30px;animation:fl 4s infinite;opacity:.5">⭐</span>
+  <div class="w-full max-w-[430px] mx-auto px-6 py-10 flex flex-col justify-center" style="min-height:100%">
+  <div class="text-center mb-6"><div class="lg text-5xl">OtakuHub</div><div class="mu text-sm mt-2">Dub your favourite anime. Share it with the world. 🎙️</div></div>
+  <div class="flex mb-5 rounded-xl overflow-hidden cd">${[['in','Log In'],['up','Sign Up']].map(([k,t])=>html`<button class="flex-1 py-2 font-bold" style=${{background:mode===k?'linear-gradient(135deg,var(--a),var(--c))':'transparent',color:mode===k?'#fff':'var(--mu)'}} onClick=${()=>{sM(k);sErr('')}}>${t}</button>`)}</div>
+  ${mode==='up'?html`<input class="inp mb-3" placeholder="@username  (e.g. @nizam_dubs)" autocapitalize="none" value=${un} onInput=${e=>sUn(e.target.value)}/><input class="inp mb-3" type="email" placeholder="Email" autocapitalize="none" value=${mail} onInput=${e=>sMail(e.target.value)}/>`:html`<input class="inp mb-3" placeholder="Username or email" autocapitalize="none" value=${id} onInput=${e=>sId(e.target.value)}/>`}
+  <div class="relative mb-3"><input class="inp" type=${show?'text':'password'} placeholder="Password" value=${pw} onInput=${e=>sPw(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter')go()}} style="padding-right:44px"/><button class="absolute mu" style="right:12px;top:50%;transform:translateY(-50%)" onClick=${()=>sShow(!show)}><${I} n=${show?'eyeoff':'eye'} s=${20}/></button></div>
+  ${err&&html`<div class="text-sm mb-3 text-center" style="color:#ff6b6b">${err}</div>`}
+  <button class="gr glow w-full rounded-xl py-3 font-bold" disabled=${busy} onClick=${go}>${busy?'Please wait…':mode==='in'?'Log In':'Sign Up'}</button>
+  <div class="flex items-center gap-3 my-5 mu text-xs">${line}OR${line}</div>
+  <button class="cd w-full py-3 font-bold" onClick=${()=>onIn({username:'guest_'+Math.floor(1000+Math.random()*9000),guest:true},false)}>Continue as Guest (Demo Mode)</button>
+  <div class="mu text-xs text-center mt-4">Accounts are saved only in this browser (demo). Real cloud accounts: use the Supabase version.</div></div></div>`}
+function Root(){
+ const [u,sU]=useState(()=>lsG('oh-session',null));
+ window.__me=u?u.username:null;
+ useEffect(()=>{try{document.documentElement.dataset.t=localStorage.getItem('oh-theme')||'cyber'}catch(e){}},[]);
+ const enter=(x,keep)=>{if(keep)lsS('oh-session',x);sU(x)},out=()=>{try{localStorage.removeItem('oh-session')}catch(e){}sU(null)};
+ return u?html`<${App} key=${u.username} user=${u} onLogout=${out}/>`:html`<${AuthPage} onIn=${enter}/>`}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${Root}/>`);
+</script></body></html>
